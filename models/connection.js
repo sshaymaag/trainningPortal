@@ -1,7 +1,9 @@
 const mysql = require('mysql2/promise');
 
 const dbUrl = process.env.DATABASE_URL || process.env.DB_URL || process.env.MYSQL_URL;
-const useSsl = process.env.DB_SSL === 'true';
+const useSsl =
+  process.env.DB_SSL === 'true' ||
+  (process.env.DB_HOST || dbUrl || '').includes('tidbcloud.com');
 const sslConfig = useSsl
   ? {
       minVersion: 'TLSv1.2',
