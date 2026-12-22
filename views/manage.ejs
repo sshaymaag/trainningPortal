@@ -1,0 +1,255 @@
+<div class="container py-4 py-md-5">
+  <%- include('partials/adminNav', { heading: user === 'formateur' ? 'Mes cours' : 'Tableau de bord', activeTab: 'dashboard' }) %>
+
+  <% if (user === 'formateur') { %>
+    <% const ts = (typeof tutorStats !== 'undefined' && tutorStats) ? tutorStats : { total: 0, free: 0, paid: 0, enrolledTotal: 0, pendingTotal: 0, revenueTotal: 0 }; %>
+    <% const tutorCours = (typeof myCours !== 'undefined' && Array.isArray(myCours)) ? myCours : []; %>
+
+    <!-- Formateur KPI Row (own courses only) -->
+    <div class="row mb-4">
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="lp-mini-kpi lp-mini-kpi-blue">
+          <div class="lp-mini-kpi-icon"><i class="fas fa-book"></i></div>
+          <div>
+            <div class="lp-mini-kpi-label">Mes cours</div>
+            <div class="lp-mini-kpi-val"><%= ts.total %></div>
+            <div class="lp-mini-kpi-sub"><%= ts.free %> gratuit(s) · <%= ts.paid %> payant(s)</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="lp-mini-kpi lp-mini-kpi-emerald">
+          <div class="lp-mini-kpi-icon"><i class="fas fa-user-graduate"></i></div>
+          <div>
+            <div class="lp-mini-kpi-label">Inscrits</div>
+            <div class="lp-mini-kpi-val"><%= ts.enrolledTotal %></div>
+            <div class="lp-mini-kpi-sub">Sur vos cours</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="lp-mini-kpi lp-mini-kpi-amber">
+          <div class="lp-mini-kpi-icon"><i class="fas fa-hourglass-half"></i></div>
+          <div>
+            <div class="lp-mini-kpi-label">En attente</div>
+            <div class="lp-mini-kpi-val"><%= ts.pendingTotal %></div>
+            <div class="lp-mini-kpi-sub">Demandes d'accès</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="lp-mini-kpi lp-mini-kpi-emerald">
+          <div class="lp-mini-kpi-icon"><i class="fas fa-euro-sign"></i></div>
+          <div>
+            <div class="lp-mini-kpi-label">Revenus validés</div>
+            <div class="lp-mini-kpi-val"><%= ts.revenueTotal.toFixed(0) %> €</div>
+            <div class="lp-mini-kpi-sub">Paiements confirmés</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formateur's Own Courses Table -->
+    <div class="lp-table-card">
+      <div class="px-3 px-md-4 py-3 border-bottom bg-white">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 0.75rem;">
+          <div>
+            <h5 class="font-weight-bold mb-0">Détails de mes cours</h5>
+            <small class="text-muted">Uniquement les cours que vous avez publiés.</small>
+          </div>
+          <a href="/addCours" class="btn btn-sm lp-cta-btn px-3">
+            <i class="fas fa-plus mr-1"></i>Ajouter un cours
+          </a>
+        </div>
+
+        <div class="lp-table-toolbar">
+          <div class="lp-inline-search flex-grow-1">
+            <i class="fas fa-search"></i>
+            <input type="text" id="tutorCoursSearch" class="form-control form-control-sm" placeholder="Rechercher dans mes cours..." autocomplete="off" />
+          </div>
+          <div class="lp-filter-pills" id="tutorCoursPills">
+            <button type="button" class="btn btn-sm active" data-payant="all">Tous</button>
+            <button type="button" class="btn btn-sm" data-payant="0">Gratuits</button>
+            <button type="button" class="btn btn-sm" data-payant="1">Payants</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Cours</th>
+              <th>Type &amp; Tarif</th>
+              <th>Inscrits</th>
+              <th>En attente</th>
+              <th>Support PDF</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (tutorCours.length === 0) { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-5">
+                  <i class="fas fa-book-open fa-2x mb-2 d-block text-primary"></i>
+                  <div class="font-weight-semibold text-dark mb-1">Vous n'avez pas encore publié de cours</div>
+                  <a href="/addCours" class="btn btn-sm lp-cta-btn mt-2 px-3">Créer mon premier cours</a>
+                </td>
+              </tr>
+            <% } %>
+            <% tutorCours.forEach((c) => { %>
+              <tr
+                class="tutor-cours-row"
+                data-payant="<%= c.payant %>"
+                data-search="<%= c.titre %> <%= c.description || '' %>"
+              >
+                <td>
+                  <div class="font-weight-bold text-dark"><%= c.titre %></div>
+                  <div class="small text-muted text-truncate" style="max-width: 280px;"><%= c.description || '—' %></div>
+                </td>
+                <td class="text-nowrap">
+                  <% if (Number(c.payant) === 0) { %>
+                    <span class="lp-badge lp-badge-free">Gratuit</span>
+                  <% } else { %>
+                    <span class="lp-badge lp-badge-paid"><%= c.montant %> €</span>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="font-weight-bold"><%= c.enrolled_count %></span>
+                  <span class="small text-muted">étudiant(s)</span>
+                </td>
+                <td>
+                  <% if (c.pending_count > 0) { %>
+                    <span class="lp-badge lp-badge-pending"><%= c.pending_count %></span>
+                  <% } else { %>
+                    <span class="text-muted small">0</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (c.cours_path) { %>
+                    <a href="/cour/<%= c.id %>" class="btn btn-sm btn-light">
+                      <i class="fas fa-file-pdf text-danger mr-1"></i>Ouvrir
+                    </a>
+                  <% } else { %>
+                    <span class="text-muted small">Aucun fichier</span>
+                  <% } %>
+                </td>
+                <td class="text-right text-nowrap">
+                  <a href="/updateCours/<%= c.id %>" class="btn btn-sm btn-outline-primary mr-1">
+                    <i class="fas fa-edit mr-1"></i>Modifier
+                  </a>
+                  <a
+                    href="/deleteCours/<%= c.id %>"
+                    onclick="return confirm('Supprimer ce cours ?')"
+                    class="btn btn-sm btn-outline-danger"
+                    title="Supprimer"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </td>
+              </tr>
+            <% }); %>
+            <tr id="tutorCoursNoMatch" class="d-none">
+              <td colspan="6" class="text-center text-muted py-4">
+                <i class="fas fa-search mr-1"></i>Aucun cours ne correspond à votre filtre.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const search = document.getElementById('tutorCoursSearch');
+        const rows = Array.from(document.querySelectorAll('.tutor-cours-row'));
+        const pills = document.querySelectorAll('#tutorCoursPills .btn');
+        const empty = document.getElementById('tutorCoursNoMatch');
+        let activeFilter = 'all';
+
+        function apply() {
+          const q = normalizeSearch(search ? search.value : '');
+          let visible = 0;
+          rows.forEach((row) => {
+            const payantOk = activeFilter === 'all' || row.dataset.payant === activeFilter;
+            const hay = normalizeSearch(row.dataset.search || row.textContent);
+            const ok = payantOk && (!q || hay.includes(q));
+            row.classList.toggle('d-none', !ok);
+            if (ok) visible += 1;
+          });
+          if (empty) empty.classList.toggle('d-none', visible > 0 || rows.length === 0);
+        }
+
+        if (search) search.addEventListener('input', apply);
+        pills.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pills.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.payant;
+            apply();
+          });
+        });
+      });
+    </script>
+  <% } else { %>
+    <!-- Secrétaire Full Admin Dashboard -->
+    <div class="row">
+      <div class="col-sm-6 col-lg-4 mb-4">
+        <a href="/manageAcces" class="lp-kpi-card text-decoration-none border-primary">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="lp-kpi-icon" style="background: #fef3c7; color: #b45309;">
+              <i class="fas fa-user-check"></i>
+            </div>
+            <% if (counts.pendingAccess > 0) { %>
+              <span class="lp-badge lp-badge-pending"><%= counts.pendingAccess %> en attente</span>
+            <% } %>
+          </div>
+          <div class="lp-stat-num mb-1"><%= counts.pendingAccess %></div>
+          <h5 class="font-weight-bold mb-1">Accès &amp; Paiements</h5>
+          <p class="small text-muted mb-3">Valider les paiements reçus sur place et débloquer les cours.</p>
+          <span class="small font-weight-bold text-primary mt-auto">Ouvrir la validation →</span>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-lg-4 mb-4">
+        <a href="/manageEvents" class="lp-kpi-card text-decoration-none">
+          <div class="lp-kpi-icon"><i class="fas fa-calendar-alt"></i></div>
+          <div class="lp-stat-num mb-1"><%= counts.events %></div>
+          <h5 class="font-weight-bold mb-1">Événements</h5>
+          <p class="small text-muted mb-3">Actualités, masterclasses et galeries du campus.</p>
+          <span class="small font-weight-bold text-primary mt-auto">Gérer →</span>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-lg-4 mb-4">
+        <a href="/manageFormations" class="lp-kpi-card text-decoration-none">
+          <div class="lp-kpi-icon"><i class="fas fa-certificate"></i></div>
+          <div class="lp-stat-num mb-1"><%= counts.formations %></div>
+          <h5 class="font-weight-bold mb-1">Formations</h5>
+          <p class="small text-muted mb-3">Parcours certifiants 1 jour et longue durée.</p>
+          <span class="small font-weight-bold text-primary mt-auto">Gérer →</span>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-lg-4 mb-4">
+        <a href="/manageformateurs" class="lp-kpi-card text-decoration-none">
+          <div class="lp-kpi-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+          <div class="lp-stat-num mb-1"><%= counts.formateurs %></div>
+          <h5 class="font-weight-bold mb-1">Formateurs</h5>
+          <p class="small text-muted mb-3">Comptes enseignants et publication de supports.</p>
+          <span class="small font-weight-bold text-primary mt-auto">Gérer →</span>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-lg-4 mb-4">
+        <a href="/manageCours" class="lp-kpi-card text-decoration-none">
+          <div class="lp-kpi-icon"><i class="fas fa-book"></i></div>
+          <div class="lp-stat-num mb-1"><%= counts.cours %></div>
+          <h5 class="font-weight-bold mb-1">Cours PDF</h5>
+          <p class="small text-muted mb-3">Supports gratuits, payants et protection par mot de passe.</p>
+          <span class="small font-weight-bold text-primary mt-auto">Gérer →</span>
+        </a>
+      </div>
+    </div>
+  <% } %>
+</div>

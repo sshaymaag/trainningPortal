@@ -1,0 +1,215 @@
+<header class="lp-header sticky-top">
+  <nav class="navbar navbar-expand-lg navbar-light container py-2">
+    <a class="navbar-brand d-flex align-items-center mr-3" href="/">
+      <img src="/images/logo-novaskill.jpg" id="logo" alt="NovaSkill Academy" class="lp-logo" />
+      <div class="ml-2">
+        <span class="lp-brand-text d-block" style="line-height: 1.05;">NovaSkill</span>
+        <span class="lp-brand-sub">Academy</span>
+      </div>
+    </a>
+
+    <button
+      class="navbar-toggler lp-nav-toggler border-0"
+      type="button"
+      data-toggle="collapse"
+      data-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Ouvrir le menu"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav mr-auto align-items-lg-center">
+        <li class="nav-item">
+          <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Accueil</a>
+        </li>
+
+        <li class="nav-item dropdown lp-searchable-nav-dropdown">
+          <a
+            class="nav-link dropdown-toggle <%= currentPath.startsWith('/allFormations') || currentPath.startsWith('/formationDetails') ? 'active' : '' %>"
+            href="/allFormations"
+            id="formationsDropdown"
+            role="button"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            Formations
+          </a>
+          <div class="dropdown-menu lp-dropdown lp-dropdown-searchable shadow-lg border-0" aria-labelledby="formationsDropdown">
+            <div class="lp-dropdown-search-wrap">
+              <i class="fas fa-search lp-dropdown-search-icon"></i>
+              <input
+                type="text"
+                class="form-control form-control-sm lp-dropdown-search"
+                placeholder="Filtrer les formations..."
+                aria-label="Filtrer les formations"
+                autocomplete="off"
+              />
+              <button type="button" class="lp-dropdown-search-clear d-none" aria-label="Effacer">&times;</button>
+            </div>
+            <div class="lp-dropdown-scroll">
+              <a class="dropdown-item font-weight-bold text-primary lp-dropdown-all" href="/allFormations">
+                <span><i class="fas fa-th-large mr-2"></i>Toutes les formations</span>
+                <span class="badge badge-soft-primary"><%= formations ? formations.length : 0 %></span>
+              </a>
+              <% if (formations && formations.length > 0) { %>
+                <div class="dropdown-divider my-1"></div>
+                <% formations.forEach((formation) => { %>
+                  <a
+                    class="dropdown-item d-flex justify-content-between align-items-center lp-dropdown-filter-item"
+                    href="/formationDetails/<%= formation.id %>"
+                    data-search="<%= formation.label %> <%= formation.duree === 1 ? '1 jour court' : 'longue duree +1j' %>"
+                  >
+                    <span class="text-truncate mr-2" style="max-width: 210px;"><%= formation.label %></span>
+                    <span class="badge badge-light text-muted"><%= formation.duree === 1 ? '1j' : '+1j' %></span>
+                  </a>
+                <% }); %>
+              <% } %>
+              <div class="lp-dropdown-empty d-none">
+                <i class="fas fa-search mr-1"></i>Aucune formation trouvée
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav-item dropdown lp-searchable-nav-dropdown">
+          <a
+            class="nav-link dropdown-toggle <%= currentPath.startsWith('/allCours') || currentPath.startsWith('/coursDetails') ? 'active' : '' %>"
+            href="/allCours"
+            id="coursDropdown"
+            role="button"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            Cours
+          </a>
+          <div class="dropdown-menu lp-dropdown lp-dropdown-searchable shadow-lg border-0" aria-labelledby="coursDropdown">
+            <div class="lp-dropdown-search-wrap">
+              <i class="fas fa-search lp-dropdown-search-icon"></i>
+              <input
+                type="text"
+                class="form-control form-control-sm lp-dropdown-search"
+                placeholder="Filtrer les cours..."
+                aria-label="Filtrer les cours"
+                autocomplete="off"
+              />
+              <button type="button" class="lp-dropdown-search-clear d-none" aria-label="Effacer">&times;</button>
+            </div>
+            <div class="lp-dropdown-scroll">
+              <a class="dropdown-item font-weight-bold text-primary lp-dropdown-all" href="/allCours">
+                <span><i class="fas fa-book-open mr-2"></i>Tous les cours</span>
+                <span class="badge badge-soft-primary"><%= courses ? courses.length : 0 %></span>
+              </a>
+              <% if (courses && courses.length > 0) { %>
+                <div class="dropdown-divider my-1"></div>
+                <% courses.forEach((cours) => { %>
+                  <a
+                    class="dropdown-item d-flex justify-content-between align-items-center lp-dropdown-filter-item"
+                    href="/coursDetails/<%= cours.id %>"
+                    data-search="<%= cours.titre %> <%= cours.payant == 0 ? 'gratuit free' : 'payant premium ' + cours.montant %>"
+                  >
+                    <span class="text-truncate mr-2" style="max-width: 195px;"><%= cours.titre %></span>
+                    <% if (cours.payant == 0) { %>
+                      <span class="lp-badge lp-badge-free">Gratuit</span>
+                    <% } else { %>
+                      <span class="lp-badge lp-badge-paid"><%= cours.montant %> €</span>
+                    <% } %>
+                  </a>
+                <% }); %>
+              <% } %>
+              <div class="lp-dropdown-empty d-none">
+                <i class="fas fa-search mr-1"></i>Aucun cours trouvé
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/#actualites">Événements</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#contact">Contact</a>
+        </li>
+      </ul>
+
+      <form class="lp-search-wrap my-2 my-lg-0 mr-lg-3 position-relative" action="/search" method="get" autocomplete="off">
+        <div class="input-group input-group-sm lp-search-group">
+          <input
+            id="globalSearchInput"
+            class="form-control lp-search-input"
+            type="search"
+            name="q"
+            placeholder="Rechercher un cours..."
+            aria-label="Rechercher"
+          />
+          <div class="input-group-append">
+            <button class="btn lp-search-btn" type="submit" aria-label="Lancer la recherche">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+        </div>
+        <div id="searchAutocomplete" class="lp-search-results shadow-lg d-none"></div>
+      </form>
+
+      <div class="ns-nav-actions mt-2 mt-lg-0">
+        <% if (currentUser) { %>
+          <% if (user === 'secretaire' || user === 'formateur') { %>
+            <a class="btn btn-sm lp-cta-btn position-relative px-3" href="/manage" title="Tableau de bord">
+              <i class="fas fa-sliders-h mr-1"></i><span>Gestion</span>
+              <% if (user === 'secretaire' && typeof pendingAccessCount !== 'undefined' && pendingAccessCount > 0) { %>
+                <span class="badge badge-warning ml-1"><%= pendingAccessCount %></span>
+              <% } %>
+            </a>
+          <% } else { %>
+            <a class="btn btn-sm btn-outline-primary px-3" href="/mes-cours">
+              <i class="fas fa-graduation-cap mr-1"></i>Mes cours
+            </a>
+          <% } %>
+
+          <div class="dropdown">
+            <button
+              class="btn btn-sm lp-user-pill dropdown-toggle"
+              type="button"
+              id="userMenuBtn"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <span class="lp-avatar-dot"><%= (currentUser.prenom || currentUser.nom || 'U').charAt(0).toUpperCase() %></span>
+              <span class="ml-1 lp-user-name-label"><%= currentUser.prenom || currentUser.nom %></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right lp-dropdown shadow-lg border-0" aria-labelledby="userMenuBtn">
+              <div class="px-3 py-2 border-bottom mb-1">
+                <div class="font-weight-bold small"><%= currentUser.prenom %> <%= currentUser.nom %></div>
+                <div class="text-muted text-truncate" style="font-size: 0.75rem; max-width: 220px;"><%= currentUser.email %></div>
+                <span class="badge badge-soft-primary mt-1 text-capitalize"><%= user === 'user' ? 'Étudiant' : user %></span>
+              </div>
+              <a class="dropdown-item" href="/mes-cours"><i class="fas fa-book mr-2 text-muted"></i>Mes cours</a>
+              <% if (user === 'secretaire') { %>
+                <a class="dropdown-item d-flex justify-content-between align-items-center" href="/manageAcces">
+                  <span><i class="fas fa-user-check mr-2 text-muted"></i>Validation paiements</span>
+                  <% if (typeof pendingAccessCount !== 'undefined' && pendingAccessCount > 0) { %>
+                    <span class="badge badge-warning"><%= pendingAccessCount %></span>
+                  <% } %>
+                </a>
+              <% } %>
+              <% if (user === 'secretaire' || user === 'formateur') { %>
+                <a class="dropdown-item" href="/manage"><i class="fas fa-tachometer-alt mr-2 text-muted"></i>Administration</a>
+              <% } %>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt mr-2"></i>Se déconnecter</a>
+            </div>
+          </div>
+        <% } else { %>
+          <a class="btn btn-sm btn-outline-secondary px-3" href="/login">Se connecter</a>
+          <a class="btn btn-sm lp-cta-btn px-3" href="/signup">S'inscrire</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+</header>

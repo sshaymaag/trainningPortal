@@ -1,0 +1,66 @@
+<section class="lp-auth-shell">
+  <div class="lp-auth-card" style="max-width: 500px;">
+    <div class="text-center mb-4">
+      <img src="/images/logo-novaskill.jpg" alt="NovaSkill Academy" style="height: 52px; border-radius: 12px;" class="mb-2 shadow-sm" />
+      <h1 class="h4 font-weight-bold mb-1">Créer un compte étudiant</h1>
+      <p class="small text-muted mb-0">Rejoignez NovaSkill Academy pour accéder aux cours et suivre vos validations</p>
+    </div>
+
+    <% if (message2) { %>
+      <div class="alert alert-danger small py-2 px-3" role="alert">
+        <i class="fas fa-exclamation-circle mr-1"></i><%= message2 %>
+      </div>
+    <% } %>
+
+    <form method="post" action="/signup" onsubmit="return validateSignupForm();">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label for="prenom" class="small font-weight-bold">Prénom</label>
+          <input type="text" id="prenom" name="prenom" required class="form-control lp-form-control" placeholder="Prénom" />
+        </div>
+        <div class="form-group col-md-6">
+          <label for="nom" class="small font-weight-bold">Nom</label>
+          <input type="text" id="nom" name="nom" required class="form-control lp-form-control" placeholder="Nom" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="small font-weight-bold">Adresse email</label>
+        <input type="email" id="email" name="email" required class="form-control lp-form-control" placeholder="nom@exemple.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="small font-weight-bold">Mot de passe</label>
+        <input type="password" id="password" name="password" required minlength="4" class="form-control lp-form-control" placeholder="Minimum 4 caractères" />
+      </div>
+
+      <% if (typeof recaptchaEnabled !== 'undefined' && recaptchaEnabled) { %>
+        <div class="form-group">
+          <div class="g-recaptcha" data-sitekey="<%= process.env.CAPTCHA_SITE_KEY %>" data-type="image" data-theme="light"></div>
+          <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        </div>
+      <% } %>
+
+      <button type="submit" class="btn lp-cta-btn btn-block py-2 mt-3">
+        Créer mon compte gratuitement
+      </button>
+    </form>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      Vous avez déjà un compte ? <a href="/login" class="font-weight-bold">Se connecter</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  function validateSignupForm() {
+    if (typeof grecaptcha !== 'undefined') {
+      const response = grecaptcha.getResponse();
+      if (response.length === 0) {
+        alert('Veuillez valider le reCAPTCHA pour continuer.');
+        return false;
+      }
+    }
+    return true;
+  }
+</script>

@@ -1,0 +1,182 @@
+<div class="container py-4 py-md-5">
+  <div class="lp-section-header">
+    <div>
+      <span class="lp-eyebrow">Espace Étudiant</span>
+      <h1 class="lp-section-title">Mes cours</h1>
+      <p class="lp-section-subtitle">Suivez vos accès débloqués, vos demandes en cours de validation et nos ressources gratuites.</p>
+    </div>
+    <a href="/allCours" class="btn btn-outline-primary btn-sm font-weight-bold px-3">
+      <i class="fas fa-plus mr-1"></i>Explorer le catalogue
+    </a>
+  </div>
+
+  <% if (typeof message !== 'undefined' && message) { %>
+    <div class="alert alert-info alert-dismissible fade show shadow-sm lp-alert-modern" role="alert">
+      <i class="fas fa-info-circle mr-2"></i><%= message %>
+      <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  <% } %>
+
+  <!-- Student Stats Bar -->
+  <div class="row mb-4">
+    <div class="col-4 mb-2">
+      <div class="lp-mini-kpi lp-mini-kpi-emerald">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-unlock"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">Débloqués</div>
+          <div class="lp-mini-kpi-val"><%= enrolledCours.length %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-4 mb-2">
+      <div class="lp-mini-kpi lp-mini-kpi-amber">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-clock"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">En attente</div>
+          <div class="lp-mini-kpi-val"><%= pendingRequests ? pendingRequests.length : 0 %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-4 mb-2">
+      <div class="lp-mini-kpi lp-mini-kpi-blue">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-gift"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">Gratuits</div>
+          <div class="lp-mini-kpi-val"><%= freeCours.length %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-inline-search mb-4" style="max-width: 380px;">
+    <i class="fas fa-search"></i>
+    <input type="text" id="myCoursesSearch" class="form-control form-control-sm" placeholder="Filtrer mes cours..." autocomplete="off" />
+  </div>
+
+  <% if (pendingRequests && pendingRequests.length > 0) { %>
+    <h4 class="font-weight-bold mb-3">Demandes en attente (<%= pendingRequests.length %>)</h4>
+    <div class="row mb-5">
+      <% pendingRequests.forEach((reqItem) => { %>
+        <div class="col-md-6 col-lg-4 mb-3 my-course-card" data-search="<%= reqItem.titre %> <%= reqItem.payement_transaction_id %> <%= reqItem.payement_method %>">
+          <div class="lp-card p-4 border-warning">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="lp-kpi-icon mb-0" style="background: #fef3c7; color: #b45309;">
+                <i class="fas fa-hourglass-half"></i>
+              </div>
+              <span class="lp-badge lp-badge-pending">En attente</span>
+            </div>
+            <h5 class="lp-card-title"><%= reqItem.titre %></h5>
+            <p class="small text-muted mb-2">
+              Règlement : <strong class="text-capitalize"><%= (reqItem.payement_method || '').replace('_', ' ') %></strong> ·
+              <strong><%= reqItem.payement_montant %> €</strong>
+            </p>
+            <div class="d-flex align-items-center justify-content-between bg-light rounded px-2 py-1 border mb-3">
+              <code class="small text-dark"><%= reqItem.payement_transaction_id %></code>
+              <button type="button" class="btn btn-link btn-sm p-0 text-primary" data-copy-text="<%= reqItem.payement_transaction_id %>" title="Copier">
+                <i class="far fa-copy"></i>
+              </button>
+            </div>
+            <div class="lp-card-footer">
+              <form method="POST" action="/demande-acces/annuler" onsubmit="return confirm('Annuler cette demande ?');">
+                <input type="hidden" name="courId" value="<%= reqItem.id_cours %>" />
+                <input type="hidden" name="redirectTo" value="mes-cours" />
+                <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+              </form>
+              <a href="/coursDetails/<%= reqItem.id_cours %>" class="small font-weight-bold text-primary">Voir →</a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (typeof rejectedRequests !== 'undefined' && rejectedRequests && rejectedRequests.length > 0) { %>
+    <h4 class="font-weight-bold mb-3">Demandes refusées (<%= rejectedRequests.length %>)</h4>
+    <div class="row mb-5">
+      <% rejectedRequests.forEach((reqItem) => { %>
+        <div class="col-md-6 col-lg-4 mb-3 my-course-card" data-search="<%= reqItem.titre %> <%= reqItem.note || '' %>">
+          <div class="lp-card p-4" style="border-color: #fecdd3;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="lp-kpi-icon mb-0" style="background: #ffe4e6; color: #be123c;">
+                <i class="fas fa-times-circle"></i>
+              </div>
+              <span class="lp-badge lp-badge-rejected">Refusé</span>
+            </div>
+            <h5 class="lp-card-title"><%= reqItem.titre %></h5>
+            <p class="small text-muted mb-3"><%= reqItem.note || 'Demande non validée. Contactez le secrétariat.' %></p>
+            <div class="lp-card-footer">
+              <span class="small text-muted">Réf. <%= reqItem.payement_transaction_id %></span>
+              <a href="/coursDetails/<%= reqItem.id_cours %>" class="btn btn-sm btn-outline-primary">Redemander</a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <h4 class="font-weight-bold mb-3">Cours débloqués (<%= enrolledCours.length %>)</h4>
+  <% if (enrolledCours.length > 0) { %>
+    <div class="row mb-5">
+      <% enrolledCours.forEach((c) => { %>
+        <div class="col-md-6 col-lg-4 mb-4 my-course-card" data-search="<%= c.titre %> <%= c.description || '' %>">
+          <div class="lp-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="lp-kpi-icon mb-0"><i class="fas fa-graduation-cap"></i></div>
+              <span class="lp-badge lp-badge-free"><i class="fas fa-check mr-1"></i>Débloqué</span>
+            </div>
+            <h5 class="lp-card-title"><%= c.titre %></h5>
+            <p class="lp-card-text"><%= c.description || 'Cours activé par le secrétariat.' %></p>
+            <div class="lp-card-footer">
+              <span class="small text-muted text-capitalize">
+                <%= c.payement_method ? c.payement_method.replace('_', ' ') : 'Inscrit' %>
+              </span>
+              <a href="/cour/<%= c.id %>" class="btn btn-sm lp-cta-btn px-3">Ouvrir le PDF</a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="lp-detail-card text-center py-4 mb-5">
+      <p class="text-muted mb-3">Vous n'avez pas encore de cours premium débloqué.</p>
+      <a href="/allCours" class="btn btn-sm lp-cta-btn px-3">Découvrir les cours</a>
+    </div>
+  <% } %>
+
+  <h4 class="font-weight-bold mb-3">Cours gratuits en libre accès (<%= freeCours.length %>)</h4>
+  <div class="row">
+    <% freeCours.forEach((c) => { %>
+      <div class="col-md-6 col-lg-4 mb-4 my-course-card" data-search="<%= c.titre %> <%= c.description || '' %> gratuit">
+        <div class="lp-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="lp-kpi-icon mb-0"><i class="fas fa-file-pdf"></i></div>
+            <span class="lp-badge lp-badge-free">Gratuit</span>
+          </div>
+          <h5 class="lp-card-title"><%= c.titre %></h5>
+          <p class="lp-card-text"><%= c.description || '' %></p>
+          <div class="lp-card-footer">
+            <a href="/coursDetails/<%= c.id %>" class="small text-muted">Détails</a>
+            <a href="/cour/<%= c.id %>" class="btn btn-sm btn-outline-primary">Lire le cours</a>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('myCoursesSearch');
+    const cards = document.querySelectorAll('.my-course-card');
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const q = normalizeSearch(input.value);
+      cards.forEach((card) => {
+        const hay = normalizeSearch(card.dataset.search || card.textContent);
+        card.classList.toggle('d-none', q && !hay.includes(q));
+      });
+    });
+  });
+</script>

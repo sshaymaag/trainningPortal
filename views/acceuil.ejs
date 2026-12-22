@@ -1,0 +1,333 @@
+<!-- Dark Atmospheric Hero -->
+<section class="ns-hero">
+  <div class="ns-hero-grid"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center">
+      <div class="col-lg-6 mb-5 mb-lg-0">
+        
+        <h1 class="ns-hero-title">
+          Montez en compétences sur les métiers du <span class="ns-gradient-text">numérique &amp; design</span>
+        </h1>
+        <p class="ns-hero-subtitle mb-4">
+          Formations intensives en présentiel, ateliers pratiques d'une journée et bibliothèque de cours PDF débloqués directement après votre inscription au campus.
+        </p>
+
+        <div class="ns-hero-cta-row">
+          <a href="/allFormations" class="btn lp-cta-btn btn-lg px-4">
+            <i class="fas fa-certificate mr-2"></i>Explorer les formations
+          </a>
+          <a href="/allCours" class="btn ns-hero-secondary-btn btn-lg px-4">
+            <i class="fas fa-book-open mr-2"></i>Catalogue des cours
+          </a>
+        </div>
+
+        <div class="ns-hero-stats">
+          <div>
+            <div class="ns-hero-stat-num"><%= stats.formations %></div>
+            <div class="ns-hero-stat-label">Parcours &amp; ateliers</div>
+          </div>
+          <div>
+            <div class="ns-hero-stat-num"><%= stats.cours %></div>
+            <div class="ns-hero-stat-label">Supports PDF en ligne</div>
+          </div>
+          <div>
+            <div class="ns-hero-stat-num"><%= stats.formateurs %></div>
+            <div class="ns-hero-stat-label">Mentors spécialisés</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ns-hero-visual-wrap">
+          <div class="ns-hero-visual">
+            <img src="/images/hero-academy.jpg" alt="Campus NovaSkill Academy" />
+          </div>
+          <div class="ns-floating-pill">
+            <div class="d-flex align-items-center">
+              <div class="lp-kpi-icon mb-0 mr-3" style="background: rgba(37, 99, 235, 0.25); color: #60a5fa;">
+                <i class="fas fa-shield-alt"></i>
+              </div>
+              <div>
+                <div class="font-weight-bold small">Inscription &amp; Accès Hybride</div>
+                <div class="small" style="color: #94a3b8;">Règlement au campus ou virement · Activation par le secrétariat</div>
+              </div>
+            </div>
+            <span class="lp-badge lp-badge-free ml-2">100% Suivi</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comment ça marche (3 étapes) -->
+<section class="lp-section">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 640px;">
+      <span class="lp-eyebrow">Parcours d'inscription</span>
+      <h2 class="lp-section-title">Un fonctionnement simple et humain</h2>
+      <p class="lp-section-subtitle">
+        Pas de carte bancaire requise en ligne : réservez votre place ou module, réglez au campus ou par virement, et l'administration active votre accès.
+      </p>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-4 mb-md-0">
+        <div class="ns-step-card">
+          <div class="ns-step-num">1</div>
+          <h5 class="font-weight-bold mb-2">Choisissez votre module</h5>
+          <p class="small text-muted mb-0">
+            Consultez nos formations certifiantes ou nos cours PDF gratuits et premium selon votre objectif professionnel.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4 mb-md-0">
+        <div class="ns-step-card">
+          <div class="ns-step-num">2</div>
+          <h5 class="font-weight-bold mb-2">Réglez au secrétariat</h5>
+          <p class="small text-muted mb-0">
+            Envoyez une demande d'accès depuis votre espace étudiant et effectuez le règlement sur place, par virement ou par chèque.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ns-step-card">
+          <div class="ns-step-num">3</div>
+          <h5 class="font-weight-bold mb-2">Accès débloqué</h5>
+          <p class="small text-muted mb-0">
+            Dès validation par le secrétariat, votre support PDF chiffré et votre espace « Mes cours » sont immédiatement accessibles.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Formations Longue Durée -->
+<section class="lp-section lp-section-alt">
+  <div class="container">
+    <div class="lp-section-header">
+      <div>
+        <span class="lp-eyebrow">Parcours certifiants</span>
+        <h2 class="lp-section-title">Formations longue durée</h2>
+        <p class="lp-section-subtitle">Des programmes complets sur plusieurs semaines avec projets concrets et attestation.</p>
+      </div>
+      <a href="/allFormations" class="btn btn-outline-primary btn-sm font-weight-bold px-3">
+        Voir le catalogue <i class="fas fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+
+    <% if (formationLongDuree && formationLongDuree.length > 0) {
+      const pageSize = 4;
+      const pagesCount = Math.ceil(formationLongDuree.length / pageSize);
+    %>
+      <div id="longDureeGroup">
+        <% for (let p = 0; p < pagesCount; p++) { %>
+          <div class="row lp-formation-page <%= p === 0 ? '' : 'd-none' %>">
+            <% formationLongDuree.slice(p * pageSize, (p + 1) * pageSize).forEach((f) => {
+              const foundImg = formationImages.find((img) => img.formationid === f.id);
+              const imgPath = foundImg ? foundImg.path : '/formationsUploads/formation-web.jpg';
+            %>
+              <div class="col-sm-6 col-lg-3 mb-4">
+                <a href="/formationDetails/<%= f.id %>" class="lp-card text-decoration-none">
+                  <div class="lp-card-media">
+                    <img src="<%= imgPath %>" alt="<%= f.label %>" />
+                    <span class="lp-badge lp-badge-duration lp-badge-float">Certifiante</span>
+                  </div>
+                  <div class="lp-card-body">
+                    <h5 class="lp-card-title" dir="auto"><%= f.label %></h5>
+                    <p class="lp-card-text" dir="auto"><%= f.description %></p>
+                    <div class="lp-card-footer">
+                      <span class="small font-weight-bold text-primary">Voir le programme</span>
+                      <i class="fas fa-arrow-right text-primary small"></i>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <% if (pagesCount > 1) { %>
+          <div class="lp-page-dots text-center mt-2">
+            <% for (let p = 0; p < pagesCount; p++) { %>
+              <button
+                type="button"
+                class="lp-page-btn <%= p === 0 ? 'active' : '' %>"
+                onclick="showFormationPage('#longDureeGroup', <%= p %>, this)"
+              >
+                <%= p + 1 %>
+              </button>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Événements du Campus -->
+<% if (events && events.length > 0) { %>
+<section id="actualites" class="lp-section">
+  <div class="container">
+    <div class="lp-section-header">
+      <div>
+        <span class="lp-eyebrow">Vie du campus</span>
+        <h2 class="lp-section-title">Actualités &amp; Événements</h2>
+        <p class="lp-section-subtitle">Hackathons, masterclasses et rencontres avec nos entreprises partenaires.</p>
+      </div>
+    </div>
+
+    <div id="eventsCarousel" class="carousel slide lp-carousel" data-ride="carousel">
+      <% if (events.length > 1) { %>
+      <ol class="carousel-indicators">
+        <% events.forEach((ev, idx) => { %>
+          <li data-target="#eventsCarousel" data-slide-to="<%= idx %>" class="<%= idx === 0 ? 'active' : '' %>"></li>
+        <% }); %>
+      </ol>
+      <% } %>
+
+      <div class="carousel-inner">
+        <% events.forEach((ev, idx) => {
+          const foundImg = images.find((img) => img.eventid === ev.id);
+          const imgPath = foundImg ? foundImg.path : '/eventsUploads/event-bootcamp.jpg';
+        %>
+          <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
+            <img src="<%= imgPath %>" class="d-block w-100 lp-carousel-img" alt="<%= ev.label %>" />
+            <div class="lp-carousel-scrim"></div>
+            <div class="carousel-caption">
+              <span class="lp-badge lp-badge-duration mb-2"><i class="far fa-calendar-alt mr-1"></i>Événement</span>
+              <h4 dir="auto"><%= ev.label %></h4>
+              <p dir="auto" class="mb-3"><%= ev.caption %></p>
+              <a href="/eventDetails/<%= ev.id %>" class="btn btn-sm btn-light font-weight-bold px-3">
+                Découvrir l'événement <i class="fas fa-arrow-right ml-1"></i>
+              </a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <% if (events.length > 1) { %>
+        <a class="carousel-control-prev" href="#eventsCarousel" role="button" data-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="sr-only">Précédent</span>
+        </a>
+        <a class="carousel-control-next" href="#eventsCarousel" role="button" data-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="sr-only">Suivant</span>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Ateliers 1 Jour -->
+<section class="lp-section lp-section-alt">
+  <div class="container">
+    <div class="lp-section-header">
+      <div>
+        <span class="lp-eyebrow">Ateliers intensifs</span>
+        <h2 class="lp-section-title">Formations en une journée</h2>
+        <p class="lp-section-subtitle">Montez rapidement en compétence sur une thématique ciblée.</p>
+      </div>
+      <a href="/allFormations" class="btn btn-outline-primary btn-sm font-weight-bold px-3">
+        Tout voir <i class="fas fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+
+    <% if (formation1jDuree && formation1jDuree.length > 0) {
+      const pageSize = 4;
+      const pagesCount = Math.ceil(formation1jDuree.length / pageSize);
+    %>
+      <div id="shortDureeGroup">
+        <% for (let p = 0; p < pagesCount; p++) { %>
+          <div class="row lp-formation-page <%= p === 0 ? '' : 'd-none' %>">
+            <% formation1jDuree.slice(p * pageSize, (p + 1) * pageSize).forEach((f) => {
+              const foundImg = formationImages.find((img) => img.formationid === f.id);
+              const imgPath = foundImg ? foundImg.path : '/formationsUploads/formation-ux.jpg';
+            %>
+              <div class="col-sm-6 col-lg-3 mb-4">
+                <a href="/formationDetails/<%= f.id %>" class="lp-card text-decoration-none">
+                  <div class="lp-card-media">
+                    <img src="<%= imgPath %>" alt="<%= f.label %>" />
+                    <span class="lp-badge lp-badge-duration lp-badge-float">1 jour</span>
+                  </div>
+                  <div class="lp-card-body">
+                    <h5 class="lp-card-title" dir="auto"><%= f.label %></h5>
+                    <p class="lp-card-text" dir="auto"><%= f.description %></p>
+                    <div class="lp-card-footer">
+                      <span class="small font-weight-bold text-primary">Voir le programme</span>
+                      <i class="fas fa-arrow-right text-primary small"></i>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <% if (pagesCount > 1) { %>
+          <div class="lp-page-dots text-center mt-2">
+            <% for (let p = 0; p < pagesCount; p++) { %>
+              <button
+                type="button"
+                class="lp-page-btn <%= p === 0 ? 'active' : '' %>"
+                onclick="showFormationPage('#shortDureeGroup', <%= p %>, this)"
+              >
+                <%= p + 1 %>
+              </button>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Cours en Ligne -->
+<% if (featuredCours && featuredCours.length > 0) { %>
+<section class="lp-section">
+  <div class="container">
+    <div class="lp-section-header">
+      <div>
+        <span class="lp-eyebrow">Bibliothèque numérique</span>
+        <h2 class="lp-section-title">Supports de cours PDF</h2>
+        <p class="lp-section-subtitle">Ressources en libre accès et modules premium activés par le secrétariat.</p>
+      </div>
+      <a href="/allCours" class="btn btn-outline-primary btn-sm font-weight-bold px-3">
+        Tous les cours <i class="fas fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+
+    <div class="row">
+      <% featuredCours.forEach((c) => { %>
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div class="lp-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="lp-kpi-icon mb-0">
+                <i class="fas fa-file-pdf"></i>
+              </div>
+              <% if (c.payant == 0) { %>
+                <span class="lp-badge lp-badge-free">Gratuit</span>
+              <% } else { %>
+                <span class="lp-badge lp-badge-paid"><%= c.montant %> €</span>
+              <% } %>
+            </div>
+            <h5 class="lp-card-title"><%= c.titre %></h5>
+            <p class="lp-card-text"><%= c.description %></p>
+            <div class="lp-card-footer">
+              <span class="small text-muted">
+                <i class="fas fa-user-tie mr-1"></i><%= (c.tutor_name || '').trim() || 'NovaSkill' %>
+              </span>
+              <a href="/coursDetails/<%= c.id %>" class="btn btn-sm lp-cta-btn px-3">
+                Consulter
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>

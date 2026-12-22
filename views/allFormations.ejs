@@ -1,0 +1,105 @@
+<div class="container py-4 py-md-5">
+  <div class="lp-section-header">
+    <div>
+      <span class="lp-eyebrow">Catalogue</span>
+      <h1 class="lp-section-title">Toutes nos formations</h1>
+      <p class="lp-section-subtitle">Parcourez nos parcours en présentiel et ateliers certifiants.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center" style="gap: 0.75rem;">
+      <div class="lp-inline-search" style="min-width: 220px;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="catalogFormationSearch" class="form-control form-control-sm" placeholder="Filtrer les formations..." autocomplete="off" />
+      </div>
+      <div class="lp-filter-pills" role="group" aria-label="Filtrer les formations">
+        <button type="button" class="btn active" onclick="filterFormations('all', this)">Toutes (<%= formations.length %>)</button>
+        <button type="button" class="btn" onclick="filterFormations('2', this)">Longue durée</button>
+        <button type="button" class="btn" onclick="filterFormations('1', this)">1 jour</button>
+      </div>
+    </div>
+  </div>
+
+  <% if (formations && formations.length > 0) { %>
+    <div class="row" id="formationsGrid">
+      <% formations.forEach((f) => {
+        const foundImg = formationImages.find((img) => img.formationid === f.id);
+        const imgPath = foundImg ? foundImg.path : '/images/img2.jpg';
+      %>
+        <div
+          class="col-sm-6 col-lg-3 mb-4 formation-item"
+          data-duree="<%= f.duree %>"
+          data-search="<%= f.label %> <%= f.description || '' %>"
+        >
+          <a href="/formationDetails/<%= f.id %>" class="lp-card text-decoration-none">
+            <div class="lp-card-media">
+              <img src="<%= imgPath %>" alt="<%= f.label %>" />
+              <span class="lp-badge lp-badge-duration lp-badge-float">
+                <%= f.duree === 1 ? '1 jour' : '+1 jour' %>
+              </span>
+            </div>
+            <div class="lp-card-body">
+              <h5 class="lp-card-title" dir="auto"><%= f.label %></h5>
+              <p class="lp-card-text" dir="auto"><%= f.description || 'Formation pratique animée par nos formateurs.' %></p>
+              <div class="lp-card-footer">
+                <span class="small font-weight-bold text-primary">Voir le programme</span>
+                <i class="fas fa-arrow-right text-primary small"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      <% }); %>
+    </div>
+    <div id="formationsNoMatch" class="lp-detail-card text-center py-5 d-none">
+      <i class="fas fa-search fa-2x text-muted mb-3"></i>
+      <h5>Aucune formation ne correspond</h5>
+      <p class="text-muted mb-3">Essayez un autre mot-clé ou réinitialisez les filtres.</p>
+      <button type="button" class="btn btn-sm btn-outline-primary" onclick="resetFormationFilters()">Réinitialiser</button>
+    </div>
+  <% } else { %>
+    <div class="lp-detail-card text-center py-5">
+      <i class="fas fa-certificate fa-2x text-muted mb-3"></i>
+      <h5>Aucune formation disponible</h5>
+      <p class="text-muted mb-0">Revenez prochainement pour découvrir nos nouvelles sessions.</p>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  let currentFormationFilter = 'all';
+
+  function applyFormationFilters() {
+    const qInput = document.getElementById('catalogFormationSearch');
+    const q = normalizeSearch(qInput ? qInput.value : '');
+    let visible = 0;
+
+    document.querySelectorAll('.formation-item').forEach((el) => {
+      const dureeOk = currentFormationFilter === 'all' || el.dataset.duree === currentFormationFilter;
+      const hay = normalizeSearch(el.dataset.search || el.textContent);
+      const match = dureeOk && (!q || hay.includes(q));
+      el.classList.toggle('d-none', !match);
+      if (match) visible += 1;
+    });
+
+    const empty = document.getElementById('formationsNoMatch');
+    if (empty) empty.classList.toggle('d-none', visible > 0);
+  }
+
+  function filterFormations(duree, btn) {
+    currentFormationFilter = duree;
+    document.querySelectorAll('.lp-filter-pills .btn').forEach((b) => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applyFormationFilters();
+  }
+
+  function resetFormationFilters() {
+    const qInput = document.getElementById('catalogFormationSearch');
+    if (qInput) qInput.value = '';
+    const allBtn = document.querySelector('.lp-filter-pills .btn');
+    filterFormations('all', allBtn);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const qInput = document.getElementById('catalogFormationSearch');
+    if (qInput) qInput.addEventListener('input', applyFormationFilters);
+  });
+</script>

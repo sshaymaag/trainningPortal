@@ -1,0 +1,8 @@
+.git
+.env
+.env*.local
+.vscode
+node_modules
+db.sql
+Changements.txt
+README.md

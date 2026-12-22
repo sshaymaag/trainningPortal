@@ -1,0 +1,230 @@
+<div class="container py-4 py-md-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent px-0 mb-0 small">
+      <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="/allCours">Cours</a></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= cours.titre %></li>
+    </ol>
+  </nav>
+
+  <% if (message) { %>
+    <div class="alert alert-info alert-dismissible fade show shadow-sm lp-alert-modern" role="alert">
+      <i class="fas fa-info-circle mr-2"></i><%= message %>
+      <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  <% } %>
+
+  <div class="row">
+    <div class="col-lg-7 col-xl-8 mb-4 mb-lg-0">
+      <div class="lp-detail-card h-100">
+        <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 0.5rem;">
+          <span class="lp-eyebrow mb-0">Support de cours PDF</span>
+          <% if (cours.payant === 0) { %>
+            <span class="lp-badge lp-badge-free">Gratuit</span>
+          <% } else { %>
+            <span class="lp-badge lp-badge-paid">Premium · <%= cours.montant %> €</span>
+          <% } %>
+          <% if (isEnrolled || hasAccess) { %>
+            <span class="lp-badge lp-badge-free"><i class="fas fa-unlock mr-1"></i>Accès débloqué</span>
+          <% } else if (typeof paymentRequest !== 'undefined' && paymentRequest && paymentRequest.status === 'pending') { %>
+            <span class="lp-badge lp-badge-pending"><i class="fas fa-clock mr-1"></i>Validation en attente</span>
+          <% } %>
+        </div>
+
+        <h1 class="h2 font-weight-bold mb-3"><%= cours.titre %></h1>
+        <p class="small text-muted mb-4">
+          <i class="fas fa-user-tie mr-1"></i>Formateur :
+          <strong><%= (cours.tutor_name || '').trim() || 'Équipe NovaSkill' %></strong>
+        </p>
+
+        <% if (cours.payant === 1) {
+          const isPending = typeof paymentRequest !== 'undefined' && paymentRequest && paymentRequest.status === 'pending';
+        %>
+          <div class="lp-stepper mb-4">
+            <div class="lp-step <%= (isPending || hasAccess) ? 'is-done' : 'is-active' %>">
+              <div class="lp-step-dot"><i class="fas <%= (isPending || hasAccess) ? 'fa-check' : 'fa-paper-plane' %>"></i></div>
+              <span>1. Demande</span>
+            </div>
+            <div class="lp-step-line <%= (isPending || hasAccess) ? 'is-done' : '' %>"></div>
+            <div class="lp-step <%= hasAccess ? 'is-done' : (isPending ? 'is-active' : '') %>">
+              <div class="lp-step-dot"><i class="fas <%= hasAccess ? 'fa-check' : 'fa-shield-alt' %>"></i></div>
+              <span>2. Validation</span>
+            </div>
+            <div class="lp-step-line <%= hasAccess ? 'is-done' : '' %>"></div>
+            <div class="lp-step <%= hasAccess ? 'is-done' : '' %>">
+              <div class="lp-step-dot"><i class="fas fa-book-open"></i></div>
+              <span>3. Accès PDF</span>
+            </div>
+          </div>
+        <% } %>
+
+        <hr class="my-4" />
+
+        <h5 class="font-weight-bold mb-3">Présentation du module</h5>
+        <% const ev = (cours.description || 'Support pédagogique structuré au format PDF.').split('\n'); %>
+        <div style="font-size: 1rem; line-height: 1.8;">
+          <% ev.forEach((e) => { %>
+            <% if (e.trim()) { %>
+              <p class="mb-2"><%= e %></p>
+            <% } %>
+          <% }); %>
+        </div>
+
+        <% if (cours.payant === 1 && !hasAccess) { %>
+          <div class="mt-4 p-3 p-md-4 rounded border bg-light">
+            <h6 class="font-weight-bold mb-2">
+              <i class="fas fa-university text-primary mr-2"></i>Comment débloquer ce cours ?
+            </h6>
+            <p class="small text-muted mb-2">
+              Le règlement s'effectue directement auprès du secrétariat de <strong>NovaSkill Academy</strong> (espèces, carte au guichet, chèque ou virement bancaire).
+            </p>
+            <ul class="small text-muted mb-0 pl-3">
+              <li>Envoyez votre demande via le formulaire ci-contre en choisissant votre moyen de règlement.</li>
+              <li>Conservez la référence générée et présentez-la au secrétariat (ou en libellé de virement).</li>
+              <li>Dès validation, le PDF est immédiatement débloqué dans votre espace <strong>Mes cours</strong>.</li>
+            </ul>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-5 col-xl-4">
+      <div class="lp-detail-card lp-sticky-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-muted font-weight-semibold">Tarif d'accès</span>
+          <span class="h4 font-weight-bold mb-0 <%= cours.payant === 0 ? 'text-success' : 'text-dark' %>">
+            <%= cours.payant === 0 ? 'Gratuit' : cours.montant + ' €' %>
+          </span>
+        </div>
+
+        <ul class="list-unstyled small text-muted mb-4">
+          <li class="mb-2"><i class="fas fa-file-pdf text-danger mr-2"></i>Document PDF haute qualité</li>
+          <li class="mb-2"><i class="fas fa-infinity text-primary mr-2"></i>Accès permanent après validation</li>
+          <li><i class="fas fa-user-check text-success mr-2"></i>Activation vérifiée par le secrétariat</li>
+        </ul>
+
+        <% if (hasAccess) { %>
+          <a href="/cour/<%= cours.id %>" class="btn lp-cta-btn btn-lg btn-block mb-2">
+            <i class="fas fa-book-reader mr-2"></i>Ouvrir le cours PDF
+          </a>
+          <% if (cours.cours_path) { %>
+            <a href="<%= cours.cours_path %>" download class="btn btn-outline-secondary btn-block">
+              <i class="fas fa-download mr-2"></i>Télécharger le PDF
+            </a>
+          <% } %>
+        <% } else if (!currentUser) { %>
+          <a href="/login" class="btn lp-cta-btn btn-lg btn-block mb-2">
+            <i class="fas fa-sign-in-alt mr-2"></i>Se connecter pour continuer
+          </a>
+          <p class="small text-muted text-center mb-0">
+            Pas encore inscrit ? <a href="/signup">Créer un compte étudiant</a>
+          </p>
+        <% } else if (typeof paymentRequest !== 'undefined' && paymentRequest && paymentRequest.status === 'pending') { %>
+          <div class="alert alert-warning small mb-3 lp-alert-modern">
+            <div class="font-weight-bold mb-2"><i class="fas fa-hourglass-half mr-1"></i>Demande en attente de validation</div>
+            <div class="d-flex justify-content-between align-items-center bg-white rounded px-2 py-1 border mb-2">
+              <code class="font-weight-bold text-dark"><%= paymentRequest.payement_transaction_id %></code>
+              <button
+                type="button"
+                class="btn btn-link btn-sm p-0 text-primary"
+                data-copy-text="<%= paymentRequest.payement_transaction_id %>"
+                title="Copier la référence"
+              >
+                <i class="far fa-copy mr-1"></i>Copier
+              </button>
+            </div>
+            <div>Mode prévu : <strong class="text-capitalize"><%= paymentRequest.payement_method.replace('_', ' ') %></strong></div>
+            <% if (paymentRequest.note) { %>
+              <div class="mt-1 text-muted">Note : <%= paymentRequest.note %></div>
+            <% } %>
+          </div>
+          <p class="small text-muted mb-3">
+            Présentez cette référence au secrétariat pour accélérer la validation.
+          </p>
+          <form method="POST" action="/demande-acces/annuler" onsubmit="return confirm('Annuler cette demande en attente ?');">
+            <input type="hidden" name="courId" value="<%= cours.id %>" />
+            <button type="submit" class="btn btn-outline-danger btn-sm btn-block">
+              <i class="fas fa-times mr-1"></i>Annuler / Modifier ma demande
+            </button>
+          </form>
+        <% } else { %>
+          <% if (typeof paymentRequest !== 'undefined' && paymentRequest && paymentRequest.status === 'rejected') { %>
+            <div class="alert alert-danger small mb-3 lp-alert-modern">
+              <div class="font-weight-bold mb-1"><i class="fas fa-exclamation-circle mr-1"></i>Demande précédente refusée</div>
+              <% if (paymentRequest.note) { %>
+                <div>Motif : <%= paymentRequest.note %></div>
+              <% } else { %>
+                <div>Vous pouvez soumettre une nouvelle demande ci-dessous.</div>
+              <% } %>
+            </div>
+          <% } %>
+          <form method="POST" action="/demande-acces">
+            <input type="hidden" name="courId" value="<%= cours.id %>" />
+
+            <label class="small font-weight-bold mb-2">Choisissez votre mode de règlement</label>
+            <div class="lp-method-grid mb-3">
+              <label class="lp-method-card">
+                <input type="radio" name="method" value="sur_place" checked onchange="updatePaymentHint(this.value)" />
+                <div class="lp-method-content">
+                  <i class="fas fa-money-bill-wave"></i>
+                  <span>Sur place</span>
+                  <small>Espèces / Carte</small>
+                </div>
+              </label>
+              <label class="lp-method-card">
+                <input type="radio" name="method" value="virement" onchange="updatePaymentHint(this.value)" />
+                <div class="lp-method-content">
+                  <i class="fas fa-university"></i>
+                  <span>Virement</span>
+                  <small>Bancaire</small>
+                </div>
+              </label>
+              <label class="lp-method-card">
+                <input type="radio" name="method" value="cheque" onchange="updatePaymentHint(this.value)" />
+                <div class="lp-method-content">
+                  <i class="fas fa-money-check"></i>
+                  <span>Chèque</span>
+                  <small>Secrétariat</small>
+                </div>
+              </label>
+            </div>
+
+            <div class="small text-muted bg-light rounded p-2 px-3 mb-3 border" id="paymentMethodHint">
+              <i class="fas fa-map-marker-alt text-primary mr-1"></i>Réglez directement à l'accueil : Lun – Sam, 09h00 – 18h30.
+            </div>
+
+            <div class="form-group">
+              <label for="note" class="small font-weight-bold">Référence ou commentaire (optionnel)</label>
+              <input
+                type="text"
+                id="note"
+                name="note"
+                class="form-control lp-form-control"
+                placeholder="Ex. Nom sur le virement, date prévue..."
+              />
+            </div>
+            <button type="submit" class="btn lp-cta-btn btn-lg btn-block">
+              <i class="fas fa-paper-plane mr-2"></i>Envoyer ma demande
+            </button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updatePaymentHint(method) {
+    const hint = document.getElementById('paymentMethodHint');
+    if (!hint) return;
+    if (method === 'virement') {
+      hint.innerHTML = '<i class="fas fa-info-circle text-primary mr-1"></i>Indiquez la référence générée dans le libellé de votre virement.';
+    } else if (method === 'cheque') {
+      hint.innerHTML = '<i class="fas fa-info-circle text-primary mr-1"></i>Chèque à l’ordre de <strong>NovaSkill Academy</strong>, à déposer au secrétariat.';
+    } else {
+      hint.innerHTML = '<i class="fas fa-map-marker-alt text-primary mr-1"></i>Réglez directement à l’accueil : Lun – Sam, 09h00 – 18h30.';
+    }
+  }
+</script>

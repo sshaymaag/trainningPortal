@@ -1,0 +1,637 @@
+<div class="container py-4 py-md-5">
+  <%- include('partials/adminNav', { heading: 'Validation des paiements & accès étudiants', activeTab: 'acces' }) %>
+
+  <% if (message) { %>
+    <div class="alert alert-<%= typeof messageType !== 'undefined' && messageType ? messageType : 'info' %> alert-dismissible fade show shadow-sm lp-alert-modern" role="alert">
+      <i class="fas <%= (typeof messageType !== 'undefined' && messageType === 'warning') ? 'fa-exclamation-triangle' : 'fa-check-circle' %> mr-2"></i><%= message %>
+      <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  <% } %>
+
+  <!-- Summary KPI Row -->
+  <% const s = typeof stats !== 'undefined' && stats ? stats : { pendingCount: pendingRequests.length, pendingAmount: 0, approvedCount: 0, approvedAmount: 0, rejectedCount: 0, totalCount: pendingRequests.length + historyRecords.length }; %>
+  <div class="row mb-4">
+    <div class="col-6 col-lg-3 mb-3">
+      <div class="lp-mini-kpi lp-mini-kpi-amber">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-hourglass-half"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">En attente</div>
+          <div class="lp-mini-kpi-val"><%= s.pendingCount %></div>
+          <div class="lp-mini-kpi-sub"><%= s.pendingAmount.toFixed(2) %> € à encaisser</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3">
+      <div class="lp-mini-kpi lp-mini-kpi-emerald">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-check-circle"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">Validés</div>
+          <div class="lp-mini-kpi-val"><%= s.approvedCount %></div>
+          <div class="lp-mini-kpi-sub"><%= s.approvedAmount.toFixed(2) %> € encaissés</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3">
+      <div class="lp-mini-kpi lp-mini-kpi-rose">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-times-circle"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">Refusés</div>
+          <div class="lp-mini-kpi-val"><%= s.rejectedCount %></div>
+          <div class="lp-mini-kpi-sub">Relançables</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3">
+      <div class="lp-mini-kpi lp-mini-kpi-blue">
+        <div class="lp-mini-kpi-icon"><i class="fas fa-receipt"></i></div>
+        <div>
+          <div class="lp-mini-kpi-label">Total opérations</div>
+          <div class="lp-mini-kpi-val"><%= s.totalCount %></div>
+          <div class="lp-mini-kpi-sub"><a href="/manageAcces/export.csv" class="text-primary font-weight-semibold">Exporter CSV →</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4 mb-lg-5">
+    <!-- Pending Requests Queue -->
+    <div class="col-xl-8 mb-4 mb-xl-0">
+      <div class="lp-table-card h-100">
+        <div class="px-3 px-md-4 py-3 border-bottom bg-white">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 0.75rem;">
+            <div>
+              <h5 class="font-weight-bold mb-0">File de validation</h5>
+              <small class="text-muted">Validez individuellement, avec numéro de reçu, ou en lot.</small>
+            </div>
+            <span class="lp-badge lp-badge-pending" id="pendingCounterBadge"><%= pendingRequests.length %> en attente</span>
+          </div>
+
+          <div class="lp-table-toolbar">
+            <div class="lp-inline-search flex-grow-1">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                id="pendingSearch"
+                class="form-control form-control-sm"
+                placeholder="Rechercher étudiant, email, cours, réf..."
+                autocomplete="off"
+              />
+            </div>
+            <select id="pendingMethodFilter" class="form-control form-control-sm lp-toolbar-select">
+              <option value="all">Tous les modes</option>
+              <option value="sur_place">Sur place</option>
+              <option value="virement">Virement</option>
+              <option value="cheque">Chèque</option>
+              <option value="carte_guichet">Carte guichet</option>
+            </select>
+          </div>
+        </div>
+
+        <form method="POST" action="/manageAcces/approve-bulk" id="bulkApproveForm">
+          <div id="bulkBar" class="lp-bulk-bar d-none">
+            <span class="small font-weight-bold">
+              <i class="fas fa-check-square mr-1 text-primary"></i>
+              <span id="bulkSelectedCount">0</span> sélectionnée(s)
+            </span>
+            <button type="submit" class="btn btn-sm btn-success font-weight-bold">
+              <i class="fas fa-check-double mr-1"></i>Valider la sélection
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover mb-0" id="pendingTable">
+              <thead>
+                <tr>
+                  <th style="width: 38px;">
+                    <input type="checkbox" id="selectAllPending" aria-label="Tout sélectionner" />
+                  </th>
+                  <th>Étudiant</th>
+                  <th>Cours</th>
+                  <th>Mode &amp; Référence</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (pendingRequests.length === 0) { %>
+                  <tr class="lp-static-empty">
+                    <td colspan="5" class="text-center text-muted py-5">
+                      <i class="fas fa-check-double fa-2x mb-2 d-block text-success"></i>
+                      <div class="font-weight-semibold text-dark">Tout est à jour !</div>
+                      <small>Aucune demande de paiement en attente.</small>
+                    </td>
+                  </tr>
+                <% } %>
+                <% pendingRequests.forEach((reqItem) => { %>
+                  <tr
+                    class="pending-row"
+                    data-method="<%= reqItem.payement_method || '' %>"
+                    data-search="<%= reqItem.student_prenom %> <%= reqItem.student_nom %> <%= reqItem.student_email %> <%= reqItem.cours_titre %> <%= reqItem.payement_transaction_id %> <%= reqItem.note || '' %>"
+                  >
+                    <td>
+                      <input
+                        type="checkbox"
+                        class="pending-checkbox"
+                        name="requestIds"
+                        value="<%= reqItem.id %>"
+                        aria-label="Sélectionner la demande <%= reqItem.id %>"
+                      />
+                    </td>
+                    <td>
+                      <div class="font-weight-bold text-dark"><%= reqItem.student_prenom %> <%= reqItem.student_nom %></div>
+                      <div class="small text-muted"><%= reqItem.student_email %></div>
+                    </td>
+                    <td>
+                      <div class="font-weight-semibold"><%= reqItem.cours_titre %></div>
+                      <div class="small text-primary font-weight-bold"><%= reqItem.payement_montant %> €</div>
+                    </td>
+                    <td>
+                      <span class="badge badge-soft-primary text-capitalize"><%= (reqItem.payement_method || '').replace('_', ' ') %></span>
+                      <div class="d-flex align-items-center mt-1" style="gap: 0.35rem;">
+                        <code class="small"><%= reqItem.payement_transaction_id %></code>
+                        <button
+                          type="button"
+                          class="btn btn-link btn-sm p-0 text-muted"
+                          data-copy-text="<%= reqItem.payement_transaction_id %>"
+                          title="Copier la référence"
+                        >
+                          <i class="far fa-copy"></i>
+                        </button>
+                      </div>
+                      <% if (reqItem.note) { %>
+                        <div class="small text-muted text-truncate" style="max-width: 210px;" title="<%= reqItem.note %>"><%= reqItem.note %></div>
+                      <% } %>
+                    </td>
+                    <td class="text-right text-nowrap">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-success font-weight-bold mr-1"
+                        onclick="openDecisionModal('approve', <%= reqItem.id %>, '<%= (reqItem.student_prenom + ' ' + reqItem.student_nom).replace(/'/g, '&#39;') %>', '<%= reqItem.cours_titre.replace(/'/g, '&#39;') %>', '<%= reqItem.payement_montant %>')"
+                        title="Valider avec reçu optionnel"
+                      >
+                        <i class="fas fa-check mr-1"></i>Valider
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        onclick="openDecisionModal('reject', <%= reqItem.id %>, '<%= (reqItem.student_prenom + ' ' + reqItem.student_nom).replace(/'/g, '&#39;') %>', '<%= reqItem.cours_titre.replace(/'/g, '&#39;') %>', '<%= reqItem.payement_montant %>')"
+                        title="Refuser avec motif"
+                      >
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </td>
+                  </tr>
+                <% }); %>
+                <tr id="pendingNoMatch" class="d-none">
+                  <td colspan="5" class="text-center text-muted py-4">
+                    <i class="fas fa-search mr-1"></i>Aucune demande ne correspond à ce filtre.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Grant Direct Access Form -->
+    <div class="col-xl-4">
+      <div class="lp-detail-card h-100">
+        <div class="d-flex align-items-center mb-2">
+          <div class="lp-mini-kpi-icon lp-mini-kpi-icon-sm mr-2" style="background: var(--ns-primary-soft); color: var(--ns-primary);">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h5 class="font-weight-bold mb-0">Accès direct guichet</h5>
+        </div>
+        <p class="small text-muted mb-3">Recherchez un étudiant et un cours pour enregistrer un paiement et débloquer l'accès immédiatement.</p>
+
+        <form method="POST" action="/manageAcces/grant">
+          <div class="form-group">
+            <label for="id_etudiant" class="small font-weight-bold">Étudiant / Utilisateur</label>
+            <select
+              id="id_etudiant"
+              name="id_etudiant"
+              class="form-control lp-form-control"
+              required
+              data-searchable-select
+              data-search-placeholder="Chercher par nom, email, rôle..."
+            >
+              <% allUsers.forEach((u) => { %>
+                <option
+                  value="<%= u.id %>"
+                  data-label="<%= u.prenom %> <%= u.nom %>"
+                  data-subtext="<%= u.email %>"
+                  data-badge="<%= u.type === 'user' ? 'Étudiant' : u.type %>"
+                ><%= u.prenom %> <%= u.nom %> (<%= u.email %>)</option>
+              <% }); %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="id_cours" class="small font-weight-bold">Cours à débloquer</label>
+            <select
+              id="id_cours"
+              name="id_cours"
+              class="form-control lp-form-control"
+              required
+              onchange="syncGrantPrice(this)"
+              data-searchable-select
+              data-search-placeholder="Chercher un cours..."
+            >
+              <% paidCourses.forEach((c) => { %>
+                <option
+                  value="<%= c.id %>"
+                  data-price="<%= c.montant %>"
+                  data-label="<%= c.titre %>"
+                  data-subtext="<%= Number(c.payant) === 0 ? 'Cours gratuit' : 'Cours premium' %>"
+                  data-badge="<%= Number(c.payant) === 0 ? 'Gratuit' : c.montant + ' €' %>"
+                ><%= c.titre %> (<%= c.montant %> €)</option>
+              <% }); %>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-sm-7">
+              <label for="method" class="small font-weight-bold">Mode reçu</label>
+              <select id="method" name="method" class="form-control lp-form-control">
+                <option value="sur_place">Espèces (Sur place)</option>
+                <option value="carte_guichet">Carte (Guichet)</option>
+                <option value="virement">Virement bancaire</option>
+                <option value="cheque">Chèque</option>
+              </select>
+            </div>
+            <div class="form-group col-sm-5">
+              <label for="montant" class="small font-weight-bold">Montant (€)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                id="montant"
+                name="montant"
+                class="form-control lp-form-control"
+                value="<%= paidCourses.length ? paidCourses[0].montant : 0 %>"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note" class="small font-weight-bold">N° reçu / Observation</label>
+            <input type="text" id="note" name="note" class="form-control lp-form-control" placeholder="Ex. Reçu guichet #204" />
+          </div>
+
+          <button type="submit" class="btn lp-cta-btn btn-block py-2 mt-2">
+            <i class="fas fa-unlock-alt mr-2"></i>Enregistrer &amp; Débloquer
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Table -->
+  <div class="lp-table-card">
+    <div class="px-3 px-md-4 py-3 border-bottom bg-white">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 0.75rem;">
+        <div>
+          <h5 class="font-weight-bold mb-0">Historique des paiements &amp; accès</h5>
+          <small class="text-muted"><span id="historyVisibleCount"><%= historyRecords.length %></span> enregistrement(s) affiché(s)</small>
+        </div>
+        <a href="/manageAcces/export.csv" class="btn btn-sm btn-outline-primary font-weight-bold">
+          <i class="fas fa-file-csv mr-1"></i>Exporter CSV
+        </a>
+      </div>
+
+      <div class="lp-table-toolbar">
+        <div class="lp-inline-search flex-grow-1">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="historySearch"
+            class="form-control form-control-sm"
+            placeholder="Rechercher dans l'historique..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="lp-filter-pills" id="historyStatusPills">
+          <button type="button" class="btn btn-sm active" data-status="all">Tous</button>
+          <button type="button" class="btn btn-sm" data-status="approved">Validés</button>
+          <button type="button" class="btn btn-sm" data-status="rejected">Refusés</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="historyTable">
+        <thead>
+          <tr>
+            <th>Étudiant</th>
+            <th>Cours</th>
+            <th>Montant</th>
+            <th>Moyen &amp; Référence</th>
+            <th>Statut</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (historyRecords.length === 0) { %>
+            <tr class="lp-static-empty">
+              <td colspan="6" class="text-center text-muted py-4">Aucun historique enregistré.</td>
+            </tr>
+          <% } %>
+          <% historyRecords.forEach((h) => {
+            const dateStr = h.payement_date ? new Date(h.payement_date).toLocaleDateString('fr-FR') : '—';
+          %>
+            <tr
+              class="history-row"
+              data-status="<%= h.status %>"
+              data-search="<%= h.student_prenom %> <%= h.student_nom %> <%= h.student_email %> <%= h.cours_titre %> <%= h.payement_transaction_id %> <%= h.payement_method %> <%= h.note || '' %>"
+            >
+              <td>
+                <div class="font-weight-semibold"><%= h.student_prenom %> <%= h.student_nom %></div>
+                <div class="small text-muted"><%= h.student_email %></div>
+              </td>
+              <td>
+                <div class="font-weight-semibold"><%= h.cours_titre %></div>
+                <div class="small text-muted"><i class="far fa-calendar-alt mr-1"></i><%= dateStr %></div>
+              </td>
+              <td class="font-weight-bold text-nowrap"><%= h.payement_montant %> €</td>
+              <td>
+                <span class="badge badge-light text-capitalize"><%= (h.payement_method || '').replace('_', ' ') %></span>
+                <div class="small text-muted">
+                  <code><%= h.payement_transaction_id %></code>
+                  <% if (h.note) { %> · <%= h.note %><% } %>
+                </div>
+              </td>
+              <td>
+                <% if (h.status === 'approved') { %>
+                  <span class="lp-badge lp-badge-free"><i class="fas fa-check mr-1"></i>Validé</span>
+                <% } else { %>
+                  <span class="lp-badge lp-badge-rejected"><i class="fas fa-times mr-1"></i>Refusé</span>
+                <% } %>
+              </td>
+              <td class="text-right text-nowrap">
+                <% if (h.status === 'approved') { %>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary mr-1"
+                    onclick="openReceiptModal('<%= (h.student_prenom + ' ' + h.student_nom).replace(/'/g, '&#39;') %>', '<%= (h.student_email || '').replace(/'/g, '&#39;') %>', '<%= h.cours_titre.replace(/'/g, '&#39;') %>', '<%= h.payement_montant %>', '<%= (h.payement_method || '').replace('_', ' ') %>', '<%= h.payement_transaction_id %>', '<%= dateStr %>', '<%= (h.note || '').replace(/'/g, '&#39;') %>')"
+                    title="Afficher / Imprimer le reçu"
+                  >
+                    <i class="fas fa-print"></i>
+                  </button>
+                <% } else { %>
+                  <form method="POST" action="/manageAcces/approve/<%= h.id %>" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-success mr-1" title="Re-valider">
+                      <i class="fas fa-redo mr-1"></i>Valider
+                    </button>
+                  </form>
+                <% } %>
+                <form method="POST" action="/manageAcces/revoke" class="d-inline" onsubmit="return confirm('Révoquer cet accès et supprimer la ligne ?');">
+                  <input type="hidden" name="id_cours" value="<%= h.id_cours %>" />
+                  <input type="hidden" name="id_etudiant" value="<%= h.id_etudiant %>" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Révoquer">
+                    <i class="fas fa-ban"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+          <tr id="historyNoMatch" class="d-none">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="fas fa-search mr-1"></i>Aucun résultat dans l'historique.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Approve / Reject Decision Modal -->
+<div class="modal fade" id="decisionModal" tabindex="-1" role="dialog" aria-labelledby="decisionModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <form method="POST" id="decisionForm" class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title font-weight-bold" id="decisionModalTitle">Confirmer</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body pt-2">
+        <p class="small text-muted mb-3" id="decisionSummary"></p>
+        <div class="form-group mb-0">
+          <label for="decisionNote" class="small font-weight-bold" id="decisionNoteLabel">Note / N° reçu (optionnel)</label>
+          <input type="text" class="form-control lp-form-control" id="decisionNote" name="note" placeholder="Ex. Reçu guichet #204" />
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-sm px-4 font-weight-bold" id="decisionSubmitBtn">Confirmer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Printable Receipt Modal -->
+<div class="modal fade" id="receiptModal" tabindex="-1" role="dialog" aria-labelledby="receiptModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title font-weight-bold" id="receiptModalTitle">
+          <i class="fas fa-receipt text-primary mr-2"></i>Reçu de paiement
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body lp-receipt-body" id="receiptPrintArea">
+        <div class="d-flex justify-content-between align-items-start mb-3 pb-3 border-bottom">
+          <div>
+            <div class="font-weight-bold h5 mb-0">NovaSkill Academy</div>
+            <div class="small text-muted">24 Avenue des Sciences, 69007 Lyon</div>
+          </div>
+          <span class="lp-badge lp-badge-free">PAYÉ</span>
+        </div>
+        <div class="row small mb-3">
+          <div class="col-6">
+            <div class="text-muted">Référence</div>
+            <div class="font-weight-bold"><code id="rcRef"></code></div>
+          </div>
+          <div class="col-6 text-right">
+            <div class="text-muted">Date</div>
+            <div class="font-weight-bold" id="rcDate"></div>
+          </div>
+        </div>
+        <div class="p-3 rounded bg-light mb-3 small">
+          <div class="text-muted">Étudiant</div>
+          <div class="font-weight-bold" id="rcStudent"></div>
+          <div class="text-muted" id="rcEmail"></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-top border-bottom mb-3">
+          <div>
+            <div class="font-weight-bold" id="rcCourse"></div>
+            <div class="small text-muted text-capitalize">Mode : <span id="rcMethod"></span></div>
+          </div>
+          <div class="h5 font-weight-bold text-primary mb-0" id="rcAmount"></div>
+        </div>
+        <div class="small text-muted" id="rcNoteWrap">Note : <span id="rcNote"></span></div>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-dismiss="modal">Fermer</button>
+        <button type="button" class="btn lp-cta-btn btn-sm px-4" onclick="window.print()">
+          <i class="fas fa-print mr-1"></i>Imprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function syncGrantPrice(selectEl) {
+    const opt = selectEl.options[selectEl.selectedIndex];
+    const priceInput = document.getElementById('montant');
+    if (opt && priceInput) {
+      priceInput.value = opt.dataset.price || 0;
+    }
+  }
+
+  function openDecisionModal(action, id, student, course, amount) {
+    const form = document.getElementById('decisionForm');
+    const title = document.getElementById('decisionModalTitle');
+    const summary = document.getElementById('decisionSummary');
+    const noteLabel = document.getElementById('decisionNoteLabel');
+    const noteInput = document.getElementById('decisionNote');
+    const submitBtn = document.getElementById('decisionSubmitBtn');
+
+    noteInput.value = '';
+    if (action === 'approve') {
+      form.action = `/manageAcces/approve/${id}`;
+      title.innerHTML = '<i class="fas fa-check-circle text-success mr-2"></i>Valider le paiement';
+      summary.innerHTML = `Confirmer l'encaissement de <strong>${amount} €</strong> pour <strong>${student}</strong> (cours : <em>${course}</em>) et débloquer l'accès PDF.`;
+      noteLabel.textContent = 'N° de reçu / Confirmation (optionnel)';
+      noteInput.placeholder = 'Ex. Reçu guichet #204, Virement confirmé...';
+      submitBtn.className = 'btn btn-success btn-sm px-4 font-weight-bold';
+      submitBtn.textContent = 'Valider & Débloquer';
+    } else {
+      form.action = `/manageAcces/reject/${id}`;
+      title.innerHTML = '<i class="fas fa-times-circle text-danger mr-2"></i>Refuser la demande';
+      summary.innerHTML = `Refuser la demande de <strong>${student}</strong> pour <em>${course}</em>. L'étudiant verra le motif ci-dessous.`;
+      noteLabel.textContent = 'Motif du refus (visible par l’étudiant)';
+      noteInput.placeholder = 'Ex. Virement non reçu, référence invalide...';
+      submitBtn.className = 'btn btn-danger btn-sm px-4 font-weight-bold';
+      submitBtn.textContent = 'Confirmer le refus';
+    }
+
+    $('#decisionModal').modal('show');
+  }
+
+  function openReceiptModal(student, email, course, amount, method, ref, date, note) {
+    document.getElementById('rcStudent').textContent = student;
+    document.getElementById('rcEmail').textContent = email;
+    document.getElementById('rcCourse').textContent = course;
+    document.getElementById('rcAmount').textContent = `${amount} €`;
+    document.getElementById('rcMethod').textContent = method;
+    document.getElementById('rcRef').textContent = ref;
+    document.getElementById('rcDate').textContent = date;
+    const noteWrap = document.getElementById('rcNoteWrap');
+    document.getElementById('rcNote').textContent = note;
+    noteWrap.classList.toggle('d-none', !note);
+    $('#receiptModal').modal('show');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Pending queue live search & filter
+    const pendingSearch = document.getElementById('pendingSearch');
+    const pendingMethod = document.getElementById('pendingMethodFilter');
+    const pendingRows = Array.from(document.querySelectorAll('.pending-row'));
+    const pendingNoMatch = document.getElementById('pendingNoMatch');
+    const pendingBadge = document.getElementById('pendingCounterBadge');
+
+    function filterPending() {
+      const q = normalizeSearch(pendingSearch ? pendingSearch.value : '');
+      const m = pendingMethod ? pendingMethod.value : 'all';
+      let visible = 0;
+
+      pendingRows.forEach((row) => {
+        const hay = normalizeSearch(row.dataset.search || row.textContent);
+        const methodMatch = m === 'all' || row.dataset.method === m;
+        const ok = (!q || hay.includes(q)) && methodMatch;
+        row.classList.toggle('d-none', !ok);
+        if (ok) visible += 1;
+      });
+
+      if (pendingNoMatch) {
+        pendingNoMatch.classList.toggle('d-none', visible > 0 || pendingRows.length === 0);
+      }
+      if (pendingBadge) {
+        pendingBadge.textContent = `${visible} en attente`;
+      }
+      updateBulkBar();
+    }
+
+    if (pendingSearch) pendingSearch.addEventListener('input', filterPending);
+    if (pendingMethod) pendingMethod.addEventListener('change', filterPending);
+
+    // Bulk select checkboxes
+    const selectAll = document.getElementById('selectAllPending');
+    const checkboxes = Array.from(document.querySelectorAll('.pending-checkbox'));
+    const bulkBar = document.getElementById('bulkBar');
+    const bulkCount = document.getElementById('bulkSelectedCount');
+
+    function updateBulkBar() {
+      const checked = checkboxes.filter((cb) => cb.checked && !cb.closest('tr').classList.contains('d-none'));
+      if (bulkCount) bulkCount.textContent = String(checked.length);
+      if (bulkBar) bulkBar.classList.toggle('d-none', checked.length === 0);
+    }
+
+    if (selectAll) {
+      selectAll.addEventListener('change', () => {
+        checkboxes.forEach((cb) => {
+          if (!cb.closest('tr').classList.contains('d-none')) {
+            cb.checked = selectAll.checked;
+          }
+        });
+        updateBulkBar();
+      });
+    }
+    checkboxes.forEach((cb) => cb.addEventListener('change', updateBulkBar));
+
+    // History live search & status filter
+    const historySearch = document.getElementById('historySearch');
+    const historyRows = Array.from(document.querySelectorAll('.history-row'));
+    const historyNoMatch = document.getElementById('historyNoMatch');
+    const historyVisibleCount = document.getElementById('historyVisibleCount');
+    const statusPills = document.querySelectorAll('#historyStatusPills .btn');
+    let activeStatus = 'all';
+
+    function filterHistory() {
+      const q = normalizeSearch(historySearch ? historySearch.value : '');
+      let visible = 0;
+
+      historyRows.forEach((row) => {
+        const hay = normalizeSearch(row.dataset.search || row.textContent);
+        const statusOk = activeStatus === 'all' || row.dataset.status === activeStatus;
+        const ok = (!q || hay.includes(q)) && statusOk;
+        row.classList.toggle('d-none', !ok);
+        if (ok) visible += 1;
+      });
+
+      if (historyNoMatch) {
+        historyNoMatch.classList.toggle('d-none', visible > 0 || historyRows.length === 0);
+      }
+      if (historyVisibleCount) {
+        historyVisibleCount.textContent = String(visible);
+      }
+    }
+
+    if (historySearch) historySearch.addEventListener('input', filterHistory);
+    statusPills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        statusPills.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStatus = btn.dataset.status;
+        filterHistory();
+      });
+    });
+  });
+</script>

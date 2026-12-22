@@ -1,0 +1,90 @@
+<div class="container py-5">
+  <div class="lp-section-header">
+    <div>
+      <span class="lp-eyebrow">Recherche</span>
+      <h1 class="lp-section-title">
+        <% if (query) { %>
+          Résultats pour « <%= query %> »
+        <% } else { %>
+          Rechercher sur NovaSkill Academy
+        <% } %>
+      </h1>
+    </div>
+    <form action="/search" method="get" class="form-inline">
+      <div class="input-group">
+        <input type="search" name="q" value="<%= query %>" class="form-control lp-form-control" placeholder="Mot-clé..." />
+        <div class="input-group-append">
+          <button class="btn btn-primary lp-cta-btn" type="submit"><i class="fas fa-search"></i></button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <% const total = matchedCours.length + matchedFormations.length + matchedEvents.length; %>
+  <% if (!query) { %>
+    <div class="lp-detail-card text-center py-5">
+      <p class="text-muted mb-0">Saisissez un mot-clé (ex. PHP, Python, Pharmacie, Caméra...) pour rechercher un cours, une formation ou un événement.</p>
+    </div>
+  <% } else if (total === 0) { %>
+    <div class="lp-detail-card text-center py-5">
+      <i class="fas fa-search fa-2x text-muted mb-3"></i>
+      <h5>Aucun résultat trouvé</h5>
+      <p class="text-muted mb-3">Essayez avec un autre terme ou parcourez nos catalogues complets.</p>
+      <a href="/allFormations" class="btn btn-outline-primary mr-2">Toutes les formations</a>
+      <a href="/allCours" class="btn btn-primary lp-cta-btn">Tous les cours</a>
+    </div>
+  <% } else { %>
+    <% if (matchedCours.length > 0) { %>
+      <h4 class="font-weight-bold mb-3">Cours (<%= matchedCours.length %>)</h4>
+      <div class="row mb-4">
+        <% matchedCours.forEach((c) => { %>
+          <div class="col-md-4 mb-3">
+            <div class="lp-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="font-weight-bold mb-0"><%= c.titre %></h6>
+                <span class="lp-badge <%= c.payant == 0 ? 'lp-badge-free' : 'lp-badge-paid' %>">
+                  <%= c.payant == 0 ? 'Gratuit' : c.montant + ' €' %>
+                </span>
+              </div>
+              <p class="lp-card-text mb-3"><%= c.description || '' %></p>
+              <a href="/coursDetails/<%= c.id %>" class="small font-weight-bold text-primary">Voir le cours →</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <% if (matchedFormations.length > 0) { %>
+      <h4 class="font-weight-bold mb-3">Formations (<%= matchedFormations.length %>)</h4>
+      <div class="row mb-4">
+        <% matchedFormations.forEach((f) => { %>
+          <div class="col-md-4 mb-3">
+            <div class="lp-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="font-weight-bold mb-0" dir="auto"><%= f.label %></h6>
+                <span class="badge badge-light"><%= f.duree === 1 ? '1 jour' : '+1 jour' %></span>
+              </div>
+              <p class="lp-card-text mb-3" dir="auto"><%= f.description || '' %></p>
+              <a href="/formationDetails/<%= f.id %>" class="small font-weight-bold text-primary">Voir la formation →</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <% if (matchedEvents.length > 0) { %>
+      <h4 class="font-weight-bold mb-3">Événements (<%= matchedEvents.length %>)</h4>
+      <div class="row">
+        <% matchedEvents.forEach((ev) => { %>
+          <div class="col-md-4 mb-3">
+            <div class="lp-card p-3">
+              <h6 class="font-weight-bold mb-2" dir="auto"><%= ev.label %></h6>
+              <p class="lp-card-text mb-3" dir="auto"><%= ev.caption || '' %></p>
+              <a href="/eventDetails/<%= ev.id %>" class="small font-weight-bold text-primary">Voir l’événement →</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  <% } %>
+</div>

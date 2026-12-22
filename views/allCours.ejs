@@ -1,0 +1,121 @@
+<div class="container py-4 py-md-5">
+  <div class="lp-section-header">
+    <div>
+      <span class="lp-eyebrow">E-Learning</span>
+      <h1 class="lp-section-title">Catalogue des cours</h1>
+      <p class="lp-section-subtitle">Des supports PDF complets gratuits ou activés après règlement auprès du secrétariat.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center" style="gap: 0.75rem;">
+      <div class="lp-inline-search" style="min-width: 220px;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="catalogCourseSearch" class="form-control form-control-sm" placeholder="Filtrer les cours..." autocomplete="off" />
+      </div>
+      <div class="lp-filter-pills" role="group" aria-label="Filtrer les cours">
+        <button type="button" class="btn active" onclick="filterCourses('all', this)">Tous (<%= courses.length %>)</button>
+        <button type="button" class="btn" onclick="filterCourses('0', this)">Gratuits</button>
+        <button type="button" class="btn" onclick="filterCourses('1', this)">Payants</button>
+      </div>
+    </div>
+  </div>
+
+  <% if (courses && courses.length > 0) { %>
+    <div class="row" id="coursesGrid">
+      <% courses.forEach((c) => {
+        const isEnrolled = typeof enrolledIds !== 'undefined' && enrolledIds && enrolledIds.includes(c.id);
+        const isPending = typeof pendingIds !== 'undefined' && pendingIds && pendingIds.includes(c.id);
+        const isUnlocked = c.payant == 0 || isEnrolled;
+      %>
+        <div
+          class="col-md-6 col-lg-4 mb-4 course-item"
+          data-payant="<%= c.payant %>"
+          data-search="<%= c.titre %> <%= c.description || '' %> <%= c.tutor_name || '' %>"
+        >
+          <div class="lp-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="lp-kpi-icon mb-0">
+                <i class="fas fa-file-pdf"></i>
+              </div>
+              <div class="d-flex align-items-center" style="gap: 0.4rem;">
+                <% if (c.payant == 0) { %>
+                  <span class="lp-badge lp-badge-free">Gratuit</span>
+                <% } else { %>
+                  <span class="lp-badge lp-badge-paid"><%= c.montant %> €</span>
+                <% } %>
+                <% if (isEnrolled) { %>
+                  <span class="lp-badge lp-badge-free"><i class="fas fa-check mr-1"></i>Débloqué</span>
+                <% } else if (isPending) { %>
+                  <span class="lp-badge lp-badge-pending"><i class="fas fa-clock mr-1"></i>En attente</span>
+                <% } %>
+              </div>
+            </div>
+
+            <h5 class="lp-card-title"><%= c.titre %></h5>
+            <p class="lp-card-text"><%= c.description || 'Ressource pédagogique complète téléchargeable.' %></p>
+
+            <div class="lp-card-footer">
+              <span class="small text-muted">
+                <i class="fas fa-user-tie mr-1"></i><%= (c.tutor_name || '').trim() || 'NovaSkill' %>
+              </span>
+              <a href="/coursDetails/<%= c.id %>" class="btn btn-sm <%= isUnlocked ? 'lp-cta-btn' : 'btn-outline-primary' %>">
+                <%= isUnlocked ? 'Accéder' : 'Découvrir' %> <i class="fas fa-arrow-right ml-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+    <div id="coursesNoMatch" class="lp-detail-card text-center py-5 d-none">
+      <i class="fas fa-search fa-2x text-muted mb-3"></i>
+      <h5>Aucun cours ne correspond</h5>
+      <p class="text-muted mb-3">Essayez un autre mot-clé ou réinitialisez les filtres.</p>
+      <button type="button" class="btn btn-sm btn-outline-primary" onclick="resetCourseFilters()">Réinitialiser</button>
+    </div>
+  <% } else { %>
+    <div class="lp-detail-card text-center py-5">
+      <i class="fas fa-book-open fa-2x text-muted mb-3"></i>
+      <h5>Aucun cours disponible</h5>
+      <p class="text-muted mb-0">Les cours ajoutés par nos formateurs apparaîtront ici.</p>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  let currentCourseFilter = 'all';
+
+  function applyCourseFilters() {
+    const qInput = document.getElementById('catalogCourseSearch');
+    const q = normalizeSearch(qInput ? qInput.value : '');
+    let visible = 0;
+
+    document.querySelectorAll('.course-item').forEach((el) => {
+      const payantOk = currentCourseFilter === 'all' || el.dataset.payant === currentCourseFilter;
+      const hay = normalizeSearch(el.dataset.search || el.textContent);
+      const match = payantOk && (!q || hay.includes(q));
+      el.classList.toggle('d-none', !match);
+      if (match) visible += 1;
+    });
+
+    const empty = document.getElementById('coursesNoMatch');
+    if (empty) empty.classList.toggle('d-none', visible > 0);
+  }
+
+  function filterCourses(payant, btn) {
+    currentCourseFilter = payant;
+    document.querySelectorAll('.lp-filter-pills .btn').forEach((b) => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applyCourseFilters();
+  }
+
+  function resetCourseFilters() {
+    const qInput = document.getElementById('catalogCourseSearch');
+    if (qInput) qInput.value = '';
+    const allBtn = document.querySelector('.lp-filter-pills .btn');
+    filterCourses('all', allBtn);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const qInput = document.getElementById('catalogCourseSearch');
+    if (qInput) qInput.addEventListener('input', applyCourseFilters);
+  });
+</script>

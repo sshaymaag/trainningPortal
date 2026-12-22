@@ -1,0 +1,67 @@
+<div class="container py-5">
+  <%- include('partials/adminNav', { heading: 'Gestion des cours', activeTab: 'cours' }) %>
+
+  <% const visibleCours = user === 'secretaire' ? cours : cours.filter((c) => c.tutor_id == formateurId); %>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted small mb-0"><%= visibleCours.length %> cours affiché(s)</p>
+    <a href="/addCours" class="btn btn-primary lp-cta-btn btn-sm">
+      <i class="fas fa-plus mr-1"></i>Ajouter un cours
+    </a>
+  </div>
+
+  <div class="lp-table-card">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Type</th>
+            <th>Tarif</th>
+            <th>Support PDF</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (visibleCours.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted py-4">Aucun cours disponible.</td></tr>
+          <% } %>
+          <% visibleCours.forEach((item) => { %>
+            <tr>
+              <td class="font-weight-semibold"><%= item.titre %></td>
+              <td>
+                <% if (item.payant == 0) { %>
+                  <span class="lp-badge lp-badge-free">Gratuit</span>
+                <% } else { %>
+                  <span class="lp-badge lp-badge-paid">Payant</span>
+                <% } %>
+              </td>
+              <td><%= item.montant %> €</td>
+              <td>
+                <% if (item.cours_path) { %>
+                  <a href="/cour/<%= item.id %>" class="btn btn-sm btn-light">
+                    <i class="fas fa-file-pdf text-danger mr-1"></i>Ouvrir
+                  </a>
+                <% } else { %>
+                  <span class="text-muted small">Aucun fichier</span>
+                <% } %>
+              </td>
+              <td class="text-right text-nowrap">
+                <a href="/updateCours/<%= item.id %>" class="btn btn-sm btn-outline-primary mr-1">
+                  <i class="fas fa-edit mr-1"></i>Modifier
+                </a>
+                <a
+                  href="/deleteCours/<%= item.id %>"
+                  onclick="return confirm('Supprimer ce cours ?')"
+                  class="btn btn-sm btn-outline-danger"
+                >
+                  <i class="fas fa-trash"></i>
+                </a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

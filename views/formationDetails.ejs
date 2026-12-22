@@ -1,0 +1,68 @@
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent px-0 mb-0 small">
+      <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="/allFormations">Formations</a></li>
+      <li class="breadcrumb-item active" aria-current="page" dir="auto"><%= formationsD.label %></li>
+    </ol>
+  </nav>
+
+  <div class="lp-detail-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+      <div>
+        <div class="d-flex align-items-center mb-2" style="gap: 0.5rem;">
+          <span class="lp-eyebrow mb-0">Formation certifiante</span>
+          <span class="lp-badge lp-badge-duration">
+            <i class="far fa-clock mr-1"></i><%= formationsD.duree === 1 ? '1 jour' : "Plus d'un jour" %>
+          </span>
+        </div>
+        <h1 class="h2 font-weight-bold mb-0 text-capitalize" dir="auto"><%= formationsD.label %></h1>
+      </div>
+      <a href="/allFormations" class="btn btn-sm btn-outline-secondary mt-2 mt-md-0">
+        <i class="fas fa-arrow-left mr-1"></i>Toutes les formations
+      </a>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="row">
+      <div class="col-lg-8 mb-4 mb-lg-0">
+        <h5 class="font-weight-bold mb-3">Présentation du programme</h5>
+        <% const lines = (formationsD.description || 'Programme détaillé disponible auprès de notre secrétariat.').split('\n'); %>
+        <div dir="auto" style="font-size: 1.02rem; line-height: 1.8;">
+          <% lines.forEach((line) => { %>
+            <% if (line.trim()) { %>
+              <p class="mb-2"><%= line %></p>
+            <% } %>
+          <% }); %>
+        </div>
+
+        <% if (images && images.length > 0) { %>
+          <h5 class="font-weight-bold mt-4 mb-3">Aperçu en images</h5>
+          <div class="lp-gallery-grid">
+            <% images.forEach((img) => { %>
+              <a href="<%= img.path %>" target="_blank" class="lp-gallery-item d-block">
+                <img src="<%= img.path %>" alt="<%= formationsD.label %>" />
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="p-4 rounded bg-light border">
+          <h6 class="font-weight-bold mb-3">Informations clés</h6>
+          <ul class="list-unstyled small text-muted mb-4">
+            <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Attestation de fin de formation</li>
+            <li class="mb-2"><i class="fas fa-users text-primary mr-2"></i>Encadrement par des formateurs qualifiés</li>
+            <li class="mb-2"><i class="far fa-clock text-primary mr-2"></i>Durée : <%= formationsD.duree === 1 ? 'Session 1 jour' : 'Parcours multi-jours' %></li>
+            <li><i class="fas fa-map-marker-alt text-primary mr-2"></i>En présentiel au campus NovaSkill</li>
+          </ul>
+          <a href="#contact" class="btn btn-primary lp-cta-btn btn-block">
+            <i class="fas fa-envelope mr-2"></i>Demander les prochaines dates
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

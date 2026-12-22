@@ -1,0 +1,50 @@
+<div class="container py-5">
+  <%- include('partials/adminNav', { heading: 'Gestion des événements', activeTab: 'events' }) %>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted small mb-0"><%= events.length %> événement(s) publié(s)</p>
+    <a href="/addEvents" class="btn btn-primary lp-cta-btn btn-sm">
+      <i class="fas fa-plus mr-1"></i>Ajouter un événement
+    </a>
+  </div>
+
+  <div class="lp-table-card">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Légende</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (events.length === 0) { %>
+            <tr><td colspan="3" class="text-center text-muted py-4">Aucun événement enregistré.</td></tr>
+          <% } %>
+          <% events.forEach((item) => { %>
+            <tr>
+              <td class="font-weight-semibold" dir="auto"><%= item.label %></td>
+              <td class="text-muted small" dir="auto"><%= item.caption %></td>
+              <td class="text-right text-nowrap">
+                <a href="/eventDetails/<%= item.id %>" class="btn btn-sm btn-light mr-1" title="Voir">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <a href="/updateEvent/<%= item.id %>" class="btn btn-sm btn-outline-primary mr-1">
+                  <i class="fas fa-edit mr-1"></i>Modifier
+                </a>
+                <a
+                  href="/deleteEvent/<%= item.id %>"
+                  onclick="return confirm('Supprimer cet événement ?')"
+                  class="btn btn-sm btn-outline-danger"
+                >
+                  <i class="fas fa-trash"></i>
+                </a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

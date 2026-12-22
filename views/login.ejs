@@ -1,0 +1,82 @@
+<section class="lp-auth-shell">
+  <div class="lp-auth-card">
+    <div class="text-center mb-4">
+      <img src="/images/logo-novaskill.jpg" alt="NovaSkill Academy" style="height: 52px; border-radius: 12px;" class="mb-2 shadow-sm" />
+      <h1 class="h4 font-weight-bold mb-1">Connexion à NovaSkill</h1>
+      <p class="small text-muted mb-0">Accédez à vos cours et à votre espace campus</p>
+    </div>
+
+    <% if (message) { %>
+      <div class="alert alert-info small py-2 px-3" role="alert">
+        <i class="fas fa-info-circle mr-1"></i><%= message %>
+      </div>
+    <% } %>
+
+    <% if (typeof verifyUrl !== 'undefined' && verifyUrl) { %>
+      <div class="alert alert-success small py-2 px-3">
+        <strong>Mode Démo :</strong> SMTP n'est pas configuré.
+        <a href="<%= verifyUrl %>" class="font-weight-bold text-success d-block mt-1">
+          Cliquez ici pour activer votre compte immédiatement →
+        </a>
+      </div>
+    <% } %>
+
+    <form method="post" action="/login">
+      <div class="form-group">
+        <label for="email" class="small font-weight-bold">Adresse email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          class="form-control lp-form-control"
+          placeholder="nom@novaskill.demo"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="small font-weight-bold">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          class="form-control lp-form-control"
+          placeholder="••••••••"
+        />
+      </div>
+
+      <button type="submit" class="btn lp-cta-btn btn-block py-2 mt-3">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="mt-4 p-3 bg-light rounded border small">
+      <div class="font-weight-bold text-dark mb-2">
+        <i class="fas fa-flask text-primary mr-1"></i>Comptes démo (mot de passe : <code>1234</code>)
+      </div>
+      <div class="d-flex flex-wrap" style="gap: 0.4rem;">
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="fillDemo('admin@novaskill.demo')">
+          Admin / Secrétaire
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fillDemo('thomas.mercier@novaskill.demo')">
+          Formateur
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="fillDemo('lucas.bernard@novaskill.demo')">
+          Étudiant
+        </button>
+      </div>
+    </div>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      Pas encore de compte ? <a href="/signup" class="font-weight-bold">S'inscrire gratuitement</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  function fillDemo(email) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = '1234';
+  }
+</script>

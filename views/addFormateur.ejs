@@ -1,0 +1,37 @@
+<div class="container py-5">
+  <%- include('partials/adminNav', { heading: 'Ajouter un formateur', activeTab: 'formateurs' }) %>
+
+  <div class="lp-detail-card mx-auto" style="max-width: 580px;">
+    <% if (message2) { %>
+      <div class="alert alert-danger small"><%= message2 %></div>
+    <% } %>
+
+    <form method="post" action="/addformateurs">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label for="prenom" class="small font-weight-bold">Prénom</label>
+          <input id="prenom" type="text" name="prenom" required class="form-control lp-form-control" />
+        </div>
+        <div class="form-group col-md-6">
+          <label for="nom" class="small font-weight-bold">Nom</label>
+          <input id="nom" type="text" name="nom" required class="form-control lp-form-control" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="small font-weight-bold">Adresse email</label>
+        <input type="email" id="email" name="email" required class="form-control lp-form-control" />
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="small font-weight-bold">Mot de passe initial</label>
+        <input type="password" id="password" name="password" required class="form-control lp-form-control" />
+      </div>
+
+      <div class="d-flex justify-content-end mt-4" style="gap: 0.75rem;">
+        <a href="/manageformateurs" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary lp-cta-btn px-4">Créer le compte formateur</button>
+      </div>
+    </form>
+  </div>
+</div>

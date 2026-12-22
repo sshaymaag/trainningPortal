@@ -1,0 +1,46 @@
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent px-0 mb-0 small">
+      <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="/#actualites">Actualités</a></li>
+      <li class="breadcrumb-item active" aria-current="page" dir="auto"><%= events.label %></li>
+    </ol>
+  </nav>
+
+  <div class="lp-detail-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+      <div>
+        <span class="lp-eyebrow"><i class="far fa-calendar-alt mr-1"></i>Événement</span>
+        <h1 class="h2 font-weight-bold mb-2" dir="auto"><%= events.label %></h1>
+        <% if (events.caption) { %>
+          <p class="lead text-muted mb-0" dir="auto"><%= events.caption %></p>
+        <% } %>
+      </div>
+      <a href="/#actualites" class="btn btn-sm btn-outline-secondary mt-2 mt-md-0">
+        <i class="fas fa-arrow-left mr-1"></i>Retour
+      </a>
+    </div>
+
+    <hr class="my-4" />
+
+    <% const lines = (events.description || '').split('\n').filter((l) => l.trim() !== ''); %>
+    <% if (lines.length > 0) { %>
+      <div class="mb-4" dir="auto" style="font-size: 1.02rem; line-height: 1.8;">
+        <% lines.forEach((line) => { %>
+          <p class="mb-2"><%= line %></p>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <% if (images && images.length > 0) { %>
+      <h5 class="font-weight-bold mb-3">Galerie photos</h5>
+      <div class="lp-gallery-grid">
+        <% images.forEach((img) => { %>
+          <a href="<%= img.path %>" target="_blank" class="lp-gallery-item d-block">
+            <img src="<%= img.path %>" alt="<%= events.label %>" />
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</div>

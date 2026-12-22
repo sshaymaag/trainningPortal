@@ -1,0 +1,33 @@
+<div class="lp-admin-bar mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center">
+    <div>
+      <span class="lp-eyebrow mb-1">Espace <%= user === 'secretaire' ? 'Secrétariat' : 'Formateur' %></span>
+      <h2 class="h4 font-weight-bold mb-0"><%= heading %></h2>
+    </div>
+    <div class="d-flex flex-wrap mt-3 mt-md-0 lp-admin-pills">
+      <a href="/manage" class="lp-admin-pill <%= activeTab === 'dashboard' ? 'active' : '' %>">
+        <i class="fas fa-tachometer-alt mr-1"></i>Tableau de bord
+      </a>
+      <% if (user === 'secretaire') { %>
+        <a href="/manageAcces" class="lp-admin-pill <%= activeTab === 'acces' ? 'active' : '' %>">
+          <i class="fas fa-user-check mr-1"></i>Accès &amp; Paiements
+          <% if (typeof pendingAccessCount !== 'undefined' && pendingAccessCount > 0) { %>
+            <span class="badge badge-warning ml-1"><%= pendingAccessCount %></span>
+          <% } %>
+        </a>
+        <a href="/manageEvents" class="lp-admin-pill <%= activeTab === 'events' ? 'active' : '' %>">
+          <i class="fas fa-calendar-alt mr-1"></i>Événements
+        </a>
+        <a href="/manageFormations" class="lp-admin-pill <%= activeTab === 'formations' ? 'active' : '' %>">
+          <i class="fas fa-certificate mr-1"></i>Formations
+        </a>
+        <a href="/manageformateurs" class="lp-admin-pill <%= activeTab === 'formateurs' ? 'active' : '' %>">
+          <i class="fas fa-chalkboard-teacher mr-1"></i>Formateurs
+        </a>
+      <% } %>
+      <a href="/manageCours" class="lp-admin-pill <%= activeTab === 'cours' ? 'active' : '' %>">
+        <i class="fas fa-book mr-1"></i>Cours
+      </a>
+    </div>
+  </div>
+</div>

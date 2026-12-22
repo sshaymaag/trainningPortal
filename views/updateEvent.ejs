@@ -1,0 +1,58 @@
+<div class="container py-5">
+  <%- include('partials/adminNav', { heading: 'Modifier un événement', activeTab: 'events' }) %>
+
+  <div class="lp-detail-card mx-auto" style="max-width: 780px;">
+    <% if (typeof message !== 'undefined' && message) { %>
+      <div class="alert alert-danger small"><%= message %></div>
+    <% } %>
+
+    <form method="post" action="/updateEvent" enctype="multipart/form-data">
+      <input type="hidden" name="id" value="<%= event.id %>" />
+
+      <div class="form-group">
+        <label for="label" class="small font-weight-bold">Titre de l'événement</label>
+        <input type="text" id="label" name="label" value="<%= event.label %>" required class="form-control lp-form-control" dir="auto" />
+      </div>
+
+      <div class="form-group">
+        <label for="caption" class="small font-weight-bold">Légende</label>
+        <textarea id="caption" rows="2" name="caption" class="form-control lp-form-control" dir="auto"><%= event.caption %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="description" class="small font-weight-bold">Description complète</label>
+        <textarea id="description" rows="6" name="description" class="form-control lp-form-control" dir="auto"><%= event.description %></textarea>
+      </div>
+
+      <% if (images && images.length > 0) { %>
+        <div class="form-group">
+          <label class="small font-weight-bold d-block">Images actuelles</label>
+          <div class="lp-upload-grid">
+            <% for (let i = 0; i < images.length; i++) { %>
+              <div class="preview">
+                <img src="<%= images[i] %>" alt="" />
+                <a href="#" class="delete-image" data-id="<%= ids[i] %>">
+                  <input type="button" value="×" title="Supprimer cette image" />
+                </a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="form-group">
+        <label class="small font-weight-bold d-block">Ajouter de nouvelles images</label>
+        <div id="inplist" class="lp-upload-grid">
+          <div class="btn" id="sp">
+            <input type="file" name="myImage" id="inpImage" class="firstInp" accept=".jpeg,.jpg,.png,.gif,.webp" />
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-4" style="gap: 0.75rem;">
+        <a href="/manageEvents" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary lp-cta-btn px-4">Enregistrer les modifications</button>
+      </div>
+    </form>
+  </div>
+</div>

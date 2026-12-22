@@ -1,0 +1,41 @@
+<div class="container py-5">
+  <%- include('partials/adminNav', { heading: 'Ajouter un événement', activeTab: 'events' }) %>
+
+  <div class="lp-detail-card mx-auto" style="max-width: 780px;">
+    <% if (typeof message !== 'undefined' && message) { %>
+      <div class="alert alert-danger small"><%= message %></div>
+    <% } %>
+
+    <form method="post" action="/addEvents" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="label" class="small font-weight-bold">Titre de l'événement</label>
+        <input type="text" id="label" name="label" required class="form-control lp-form-control" dir="auto" />
+      </div>
+
+      <div class="form-group">
+        <label for="caption" class="small font-weight-bold">Légende (résumé court)</label>
+        <textarea id="caption" rows="2" name="caption" required class="form-control lp-form-control" dir="auto"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="description" class="small font-weight-bold">Description complète</label>
+        <textarea id="description" rows="6" name="description" required class="form-control lp-form-control" dir="auto"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="small font-weight-bold d-block">Images de l'événement</label>
+        <div id="inplist" class="lp-upload-grid">
+          <div class="btn" id="sp">
+            <input type="file" name="myImage" id="inpImage" accept=".jpeg,.jpg,.png,.gif,.webp" />
+          </div>
+        </div>
+        <small class="form-text text-muted">Cliquez pour ajouter une ou plusieurs images (max 5 Mo par fichier).</small>
+      </div>
+
+      <div class="d-flex justify-content-end mt-4" style="gap: 0.75rem;">
+        <a href="/manageEvents" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary lp-cta-btn px-4">Enregistrer l'événement</button>
+      </div>
+    </form>
+  </div>
+</div>

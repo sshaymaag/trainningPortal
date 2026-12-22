@@ -1,0 +1,62 @@
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <nav aria-label="breadcrumb" class="mb-1">
+        <ol class="breadcrumb bg-transparent px-0 py-0 mb-0 small">
+          <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+          <li class="breadcrumb-item"><a href="/coursDetails/<%= cour.id %>"><%= cour.titre %></a></li>
+          <li class="breadcrumb-item active" aria-current="page">Lecteur PDF</li>
+        </ol>
+      </nav>
+      <h1 class="h3 font-weight-bold mb-0"><%= cour.titre %></h1>
+    </div>
+
+    <div class="d-flex align-items-center mt-2 mt-md-0" style="gap: 0.5rem;">
+      <a href="/coursDetails/<%= cour.id %>" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-arrow-left mr-1"></i>Détails
+      </a>
+      <% if (cour.cours_path) { %>
+        <a href="<%= cour.cours_path %>" download class="btn btn-sm btn-primary lp-cta-btn">
+          <i class="fas fa-download mr-1"></i>Télécharger le PDF
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (cour.password) { %>
+    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center mb-4 shadow-sm">
+      <div class="small">
+        <i class="fas fa-key text-primary mr-2"></i>
+        <strong>Mot de passe du document (si demandé par le lecteur) :</strong>
+        <code id="pdfPassCode" class="ml-1 px-2 py-1 bg-white border rounded"><%= cour.password %></code>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0" onclick="copyPdfPass(this)">
+        <i class="far fa-copy mr-1"></i>Copier
+      </button>
+    </div>
+  <% } %>
+
+  <% if (cour.cours_path) { %>
+    <iframe src="<%= cour.cours_path %>" class="lp-pdf-frame" title="<%= cour.titre %>"></iframe>
+  <% } else { %>
+    <div class="lp-detail-card text-center py-5">
+      <i class="fas fa-file-excel fa-2x text-muted mb-3"></i>
+      <h5>Aucun fichier PDF associé à ce cours</h5>
+      <p class="text-muted mb-0">Le formateur n'a pas encore téléversé le document PDF.</p>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  function copyPdfPass(btn) {
+    const code = document.getElementById('pdfPassCode');
+    if (!code) return;
+    navigator.clipboard.writeText(code.textContent.trim()).then(() => {
+      const original = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-check mr-1"></i>Copié !';
+      setTimeout(() => {
+        btn.innerHTML = original;
+      }, 1800);
+    });
+  }
+</script>
