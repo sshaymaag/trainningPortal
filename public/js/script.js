@@ -45,7 +45,7 @@ function fallbackCopy(value, cb) {
   ta.select();
   try {
     document.execCommand('copy');
-  } catch (e) {}
+  } catch (e) { }
   document.body.removeChild(ta);
   cb();
 }
@@ -271,7 +271,140 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch((err) => console.error(err));
     });
   });
+
+  // 7. NovaSkill AI Assistant floating chat widget
+  initAiAssistant();
 });
+
+function initAiAssistant() {
+  const root = document.querySelector('#nsAiAssistant');
+  const toggleBtn = document.querySelector('#nsAiToggle');
+  const closeBtn = document.querySelector('#nsAiClose');
+  const clearBtn = document.querySelector('#nsAiClear');
+  const panel = document.querySelector('#nsAiPanel');
+  const messagesEl = document.querySelector('#nsAiMessages');
+  const form = document.querySelector('#nsAiForm');
+  const input = document.querySelector('#nsAiInput');
+
+  if (!root || !toggleBtn || !panel || !messagesEl || !form || !input) return;
+
+  const STORAGE_KEY = 'novaskill_chat_history_v1';
+  let history = [];
+
+  // Load the saved conversation
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      history = saved.filter((m) => m && typeof m.content === 'string').slice(-30);
+    }
+  } catch (e) {
+    history = [];
+  }
+
+  function saveHistory() {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-30)));
+    } catch (e) { }
+  }
+
+  function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function appendMessage(role, content) {
+    const div = document.createElement('div');
+    div.className = `ns-ai-msg ${role === 'user' ? 'ns-ai-msg-user' : 'ns-ai-msg-bot'}`;
+    div.setAttribute('dir', 'auto');
+    div.textContent = content;
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function renderHistory() {
+    messagesEl.innerHTML = '';
+    history.forEach((m) => appendMessage(m.role, m.content));
+  }
+
+  function setOpen(open) {
+    root.classList.toggle('is-open', open);
+    panel.classList.toggle('d-none', !open);
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      scrollToBottom();
+      setTimeout(() => input.focus(), 60);
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    setOpen(panel.classList.contains('d-none'));
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => setOpen(false));
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      history = [];
+      saveHistory();
+      renderHistory();
+      input.focus();
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sendBtn = document.querySelector('#nsAiSend');
+    const text = input.value.trim();
+    if (!text || sendBtn.disabled) return; // wait for the current answer
+    input.value = '';
+
+    const historyPayload = history.slice(-12);
+    history.push({ role: 'user', content: text });
+    saveHistory();
+    appendMessage('user', text);
+
+    // Show the loader
+    appendMessage('bot', '');
+    const loader = messagesEl.lastElementChild;
+    loader.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Réflexion...';
+    sendBtn.disabled = true;
+
+    let reply;
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: historyPayload })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data && typeof data.reply === 'string' && data.reply.trim()) {
+        reply = data.reply;
+      } else if (!res.ok) {
+        throw new Error('Server error');
+      } else {
+        reply = 'Une erreur est survenue. Réessayez.';
+      }
+    } catch (err) {
+      reply = 'Une erreur est survenue. Réessayez.';
+    }
+
+    // Remove the loader and show the answer
+    loader.remove();
+    sendBtn.disabled = false;
+    history.push({ role: 'bot', content: reply });
+    saveHistory();
+    appendMessage('bot', reply);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.classList.contains('d-none')) {
+      setOpen(false);
+    }
+  });
+
+  renderHistory();
+}
 
 function initSearchableSelect(select) {
   if (select.dataset.ssReady === '1') return;

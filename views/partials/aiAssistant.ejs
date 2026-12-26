@@ -1,0 +1,76 @@
+
+
+<div id="nsAiAssistant" class="ns-ai-root">
+  <button
+    type="button"
+    id="nsAiToggle"
+    class="ns-ai-fab"
+    aria-label="Ouvrir le chat"
+    aria-expanded="false"
+    aria-controls="nsAiPanel"
+  >
+    <span class="ns-ai-fab-icon ns-ai-fab-open"><i class="fas fa-comments"></i></span>
+    <span class="ns-ai-fab-icon ns-ai-fab-close"><i class="fas fa-times"></i></span>
+    <span class="ns-ai-fab-dot" aria-hidden="true"></span>
+  </button>
+
+  <section
+    id="nsAiPanel"
+    class="ns-ai-panel d-none"
+    role="dialog"
+    aria-label="Chat NovaSkill"
+  >
+    <header class="ns-ai-header">
+      <div class="d-flex align-items-center">
+        <div class="ns-ai-avatar mr-2">
+          <i class="fas fa-comments"></i>
+        </div>
+        <div>
+          <div class="ns-ai-title">Chat</div>
+          <div class="ns-ai-subtitle">
+            <span class="ns-ai-status-dot"></span>
+            <span id="nsAiModeLabel">En ligne</span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center">
+        <button
+          type="button"
+          id="nsAiClear"
+          class="ns-ai-icon-btn mr-1"
+          title="Nouvelle conversation"
+          aria-label="Nouvelle conversation"
+        >
+          <i class="fas fa-redo-alt"></i>
+        </button>
+        <button
+          type="button"
+          id="nsAiClose"
+          class="ns-ai-icon-btn"
+          title="Fermer"
+          aria-label="Fermer le chat"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="nsAiMessages" class="ns-ai-messages" aria-live="polite"></div>
+
+    <form id="nsAiForm" class="ns-ai-form" autocomplete="off">
+      <input
+        type="text"
+        id="nsAiInput"
+        class="ns-ai-input"
+        placeholder="Écrivez un message..."
+        maxlength="800"
+        aria-label="Votre message"
+      />
+      <button type="submit" id="nsAiSend" class="ns-ai-send" aria-label="Envoyer">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </form>
+  </section>
+</div>
+
+

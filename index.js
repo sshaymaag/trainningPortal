@@ -18,6 +18,8 @@ const formateursController = require('./controllers/formateursController.js');
 const coursController = require('./controllers/coursController.js');
 const etudiantController = require('./controllers/etudiantController.js');
 const accessController = require('./controllers/accessController.js');
+const chatController = require('./controllers/chatController.js');
+
 
 //============ Models ============
 const formationModel = require('./models/formationsModel.js');
@@ -163,6 +165,11 @@ app.get('/updateCours/:id', requireRole('secretaire', 'formateur'), coursControl
 app.post('/updateCours', requireRole('secretaire', 'formateur'), coursController.updateCours);
 app.get('/deleteCoursFile/:id', requireRole('secretaire', 'formateur'), coursController.getdeleteCoursFile);
 
+
+// AI  root
+app.post('/api/chat', chatController.chat);
+
+
 //-- 404 & Error Handlers ---------------
 app.use((req, res) => {
   res.status(404).render('error', {
@@ -188,5 +195,6 @@ if (require.main === module) {
     console.log(`NovaSkill Academy server running on http://localhost:${port}`);
   });
 }
+
 
 module.exports = app;
